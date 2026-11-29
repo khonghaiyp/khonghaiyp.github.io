@@ -3,24 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kiểm tra </title>
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:'Segoe UI',Roboto,Arial,sans-serif;background:#eef5ff;color:#16324f;line-height:1.6}
-    header{background:linear-gradient(135deg,#0b5ed7,#1e90ff);color:#fff;text-align:center;padding:36px 16px 24px}
-    header h1{font-size:2rem;margin-bottom:6px}
-    header p{opacity:.9}
-    nav{background:#0a4aa8;display:flex;justify-content:center;flex-wrap:wrap;position:sticky;top:0;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-    nav a{color:#dbeafe;text-decoration:none;padding:14px 32px;font-weight:600;border-bottom:4px solid transparent;transition:.2s}
-    nav a:hover{background:#0d5bc9;color:#fff}
-    nav a.active{color:#fff;background:#1e90ff;border-bottom-color:#fff}
-    main{max-width:900px;margin:28px auto;padding:0 16px}
-    .card{background:#fff;border-radius:12px;padding:28px;box-shadow:0 4px 14px rgba(11,94,215,.12);border-left:6px solid #1e90ff}
-    .card h2{color:#0b5ed7;margin-bottom:12px}
-    .card ul{margin:12px 0 0 22px}
-    footer{text-align:center;color:#4b6584;padding:24px;font-size:.9rem}
-  </style>
-
+  <title>Hệ thống Trắc nghiệm - Ts. Khổng Văn Hải</title>
   
   <script>
     MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] }, svg: { fontCache: 'global' } };
@@ -30,8 +13,7 @@
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #f0f4f8; color: #333; margin: 0; padding: 20px; line-height: 1.6; }
     .container { max-width: 900px; margin: 0 auto; user-select: none; }
-    /* h1 { text-align: center; color: #004080; font-size: 1.8rem; margin-bottom: 5px; } */
-    h1 { text-align: center; color: #003366; margin-bottom: 10px; }
+    h1 { text-align: center; color: #004080; font-size: 1.8rem; margin-bottom: 5px; }
     .author { text-align: center; font-style: italic; color: #555; margin-bottom: 30px; font-size: 0.95rem; }
     
     .card { background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border-top: 4px solid #0055aa; margin-bottom: 20px; }
@@ -130,29 +112,51 @@
       .action-buttons .btn { width: 100%; }
       #timerDisplay { top: 8px; right: 8px; font-size: 16px; padding: 7px 12px; }
     }
+    .admin-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 15px; }
+    .admin-row input { margin-bottom: 0; flex: 1; min-width: 0; }
+    .admin-row .btn { width: auto; white-space: nowrap; padding: 8px 14px; font-size: 14px; }
+    textarea { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #ccd1d9; border-radius: 6px; font: 14px/1.5 ui-monospace, Consolas, monospace; margin-bottom: 12px; min-height: 220px; }
+    .hint { color: #64748b; font-size: 12.5px; margin: -6px 0 12px; }
+    .admin-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .admin-row { flex-wrap: wrap; } .admin-grid { grid-template-columns: 1fr; } }
     @media print { body { display: none !important; } }
+
+    /* ===== THANH TAB ĐIỀU HƯỚNG (giống trang Thắc mắc) ===== */
+    nav.site-nav { background:#0a4aa8; display:flex; justify-content:center; flex-wrap:wrap; position:sticky; top:0; z-index:900; box-shadow:0 2px 6px rgba(0,0,0,.15); margin:-20px -20px 20px; }
+    nav.site-nav a { color:#dbeafe; text-decoration:none; padding:14px 32px; font-weight:600; border-bottom:4px solid transparent; transition:.2s; user-select:none; }
+    nav.site-nav a:hover { background:#0d5bc9; color:#fff; }
+    nav.site-nav a.active { color:#fff; background:#1e90ff; border-bottom-color:#fff; }
+    #timerDisplay { top:70px !important; }
+    /* Đang làm bài: ẩn thanh tab để tránh thoát nhầm giữa chừng */
+    body.in-quiz nav.site-nav { display:none; }
+    body.in-quiz #timerDisplay { top:20px !important; }
+    @media (max-width: 560px) {
+      nav.site-nav { margin:-12px -12px 16px; }
+      nav.site-nav a { padding:12px 16px; flex:1; text-align:center; font-size:14px; }
+      #timerDisplay { top:58px !important; }
+      body.in-quiz #timerDisplay { top:8px !important; }
+    }
+    @media print { nav.site-nav { display:none !important; } }
   </style>
 </head>
-<h1>Lớp thầy Khổng Văn Hải</h1>
-</header>
-<nav><a href="Diemdanh.html" > Điểm danh</a>
-     <a href="Thacmac.html" > Thắc mắc</a>
-     <a href="Hoidap.html" >Hỏi đáp</a>
-     <a href="Kiemtra.html" class="active">Kiểm tra</a>
+<body>
+
+<nav class="site-nav">
+  <a href="Diemdanh.html">Điểm danh</a>
+  <a href="Thacmac.html">Thắc mắc</a>
+  <a href="Hoidap.html">Hỏi đáp</a>
+  <a href="Kiemtra.html" class="active">Kiểm tra</a>
 </nav>
-<body>
-<body>
-<body>
 
 <div id="timerDisplay">⏳ 00:00</div>
 <div class="container">
-  
+  <h1>Hệ Thống Trắc Nghiệm Trực Tuyến</h1>
 
   <!-- MÀN HÌNH 1: ĐĂNG NHẬP -->
   <div id="loginScreen" style="max-width: 450px; margin: 0 auto;">
     <div class="card">
-      <h2 class="card-title" style="text-align: center;">🔐 Đăng nhập hệ thống</h2>
-      <label>Mã số sinh viên:</label>
+      <h2 class="card-title" id="loginTitle" style="text-align: center;">Đăng nhập hệ thống</h2>
+      <label id="lblUser">Mã số sinh viên:</label>
       <input type="text" id="txtMSSV" placeholder="Nhập MSSV..." required>
       <label>Mật khẩu đăng nhập:</label>
       <div class="password-input-wrap">
@@ -169,8 +173,6 @@
       <p id="loginError" style="color: red; text-align: center; display: none; margin-top: 15px; font-weight: bold;"></p>
     </div>
   </div>
-
-
 
   <!-- MÀN HÌNH 2: BẢNG ĐIỀU KHIỂN (DASHBOARD) -->
   <div id="dashboardScreen" style="display: none;">
@@ -213,12 +215,7 @@
       
       <!-- Bước 1: Chọn môn học -->
       <label>Môn học:</label>
-      <select id="subjectSelect" onchange="updateChapters()">
-        <option value="gt1">Giải tích 1</option>
-        <option value="gt3">Giải tích 3</option>
-        <option value="xstk" selected>Xác suất thống kê</option>
-        <option value="algebra">Đại số</option>
-      </select>
+      <select id="subjectSelect" onchange="updateChapters()"></select>
 
       <!-- Bước 2: Chọn chương -->
       <label>Chương:</label>
@@ -226,7 +223,8 @@
 
       <!-- Bước 3: Chọn mục nội dung -->
       <label>Mục nội dung (Phần bài tập/Tab):</label>
-      <select id="sectionSelect"></select>
+      <select id="sectionSelect" onchange="showSecInfo()"></select>
+      <p class="hint" id="secInfo"></p>
 
       <label style="color: #0055aa; font-size: 15px;">🔒 Mật khẩu bài kiểm tra (Giáo viên cấp):</label>
       <input type="password" id="txtQuizPassword" placeholder="Nhập mật khẩu bài kiểm tra..." required style="border-color: #0055aa;">
@@ -239,6 +237,52 @@
       <p id="cheatWarning" class="warning-text">⚠️ Chế độ Thi yêu cầu BẬT TOÀN MÀN HÌNH. Nếu thoát hoặc chuyển cửa sổ, bài thi sẽ tự động nộp ngay lập tức.</p>
 
       <button class="btn btn-primary" id="btnStartQuiz" onclick="startQuiz()" style="margin-top: 10px;">🚀 Bắt đầu làm bài</button>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH QUẢN TRỊ -->
+  <div id="adminScreen" style="display: none;">
+    <div class="card">
+      <h2 class="card-title">🛠 Quản trị nội dung
+        <button class="btn btn-danger" style="width:auto; float:right; padding:6px 14px; font-size:13px;" onclick="adminLogout()">🚪 Đăng xuất</button>
+      </h2>
+      <label>Môn học:</label>
+      <select id="aSubject" onchange="aFillChapters()"></select>
+      <div class="admin-row">
+        <input type="text" id="aNewSubject" placeholder="Tên môn học mới...">
+        <button class="btn btn-success" onclick="aAddSubject()">+ Thêm môn</button>
+        <button class="btn btn-danger" onclick="aDel('subject')">Xóa môn</button>
+      </div>
+      <label>Chương:</label>
+      <select id="aChapter" onchange="aFillSections()"></select>
+      <div class="admin-row">
+        <input type="text" id="aNewChapter" placeholder="Tên chương mới, VD: Chương 3: Biến ngẫu nhiên...">
+        <button class="btn btn-success" onclick="aAddChapter()">+ Thêm chương</button>
+        <button class="btn btn-danger" onclick="aDel('chapter')">Xóa chương</button>
+      </div>
+      <label>Bài (mục nội dung):</label>
+      <select id="aSection" onchange="aLoadSection()"></select>
+      <div class="admin-row">
+        <input type="text" id="aNewSection" placeholder="Tên bài mới, VD: 3.1 - BT Biến ngẫu nhiên rời rạc">
+        <input type="text" id="aNewSectionCode" placeholder="Mã bài (bỏ trống = tự tạo)" style="max-width:190px">
+        <button class="btn btn-success" onclick="aAddSection()">+ Thêm bài</button>
+        <button class="btn btn-danger" onclick="aDel('section')">Xóa bài</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">📝 Nội dung &amp; cấu hình bài thi (bài đang chọn)</h2>
+      <div class="admin-grid">
+        <div><label>Số câu trắc nghiệm / lần thi:</label><input type="number" id="aNumQ" min="0" placeholder="0 = lấy tất cả" style="width:100%;padding:12px;border:1px solid #ccd1d9;border-radius:6px;box-sizing:border-box"></div>
+        <div><label>Thời gian (phút):</label><input type="number" id="aMinutes" min="0" placeholder="VD: 15" style="width:100%;padding:12px;border:1px solid #ccd1d9;border-radius:6px;box-sizing:border-box"></div>
+        <div><label>Mật khẩu bài kiểm tra (bắt buộc):</label><input type="text" id="aQuizPwd" placeholder="Giáo viên đặt"></div>
+      </div>
+      <p class="hint">Nếu số câu nhỏ hơn tổng số câu trong bài, mỗi lần thi hệ thống bốc ngẫu nhiên đúng số câu đó. Thời gian áp dụng cho chế độ Thi.</p>
+      <label>Danh sách câu hỏi:</label>
+      <textarea id="aQText" placeholder="\begin{question}&#10;Nội dung câu hỏi (có thể dùng $công thức$)&#10;\Dung{Đáp án đúng}&#10;\Sai{Đáp án sai}&#10;\Sai{Đáp án sai}&#10;\end{question}&#10;&#10;\begin{question}&#10;..."></textarea>
+      <p class="hint">Mỗi câu nằm trong một khối <b>\begin{question} ... \end{question}</b>: dòng đầu là nội dung câu hỏi, tiếp theo là các đáp án <b>\Dung{...}</b> (đúng) hoặc <b>\Sai{...}</b> (sai). Có thể có nhiều đáp án đúng (câu chọn nhiều đáp án), tối đa 6 đáp án mỗi câu. Bài đã có sẵn trên Google Sheet sẽ tự hiện lại ở đây để bạn sửa. Để trống ô này nếu chỉ muốn đổi số câu và thời gian.</p>
+      <p id="aParseInfo" class="hint" style="font-weight:bold"></p>
+      <button class="btn btn-primary" id="btnSaveSection" onclick="aSaveSection()">💾 Lưu nội dung &amp; cấu hình bài thi</button>
     </div>
   </div>
 
@@ -261,7 +305,7 @@
 
 <script>
   // =========================================================================
-  const API_URL = 'https://script.google.com/macros/s/AKfycbx3g8Eg_upf04MSFaGPenEBI-j0zMJhM-myaSFEgfHCpJZdr5i-bUSxE9UoDoot5FYf2g/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxsVA8vFd5GTeo2uKF0cx6uX8Cw9JbJDoUAOjlR2y0UU-4leE06D3af2RPh-sOiHlQ/exec';
   const EXAM_TIME_MINUTES = 15;
   // =========================================================================
 
@@ -272,7 +316,7 @@
   const ALPHABET = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
   // Cấu trúc phân cấp: Môn học -> Chương -> Mục nội dung
-  const subjectsData = {
+  let subjectsData = {
     "gt1": {
       name: "Giải tích 1",
       chapters: {
@@ -404,8 +448,215 @@
     }
   }
 
-  // Khởi tạo danh sách chương và mục khi tải trang
-  updateChapters();
+  // ===================== CATALOG ĐỘNG + QUẢN TRỊ =====================
+  const $ = id => document.getElementById(id);
+  let sectionConfig = {};        // { mãBài: {numQuestions, minutes, hasPassword} } (không chứa mật khẩu)
+  let adminToken = '', examMinutes = EXAM_TIME_MINUTES;
+
+  const _updateSections = updateSections;
+  updateSections = function () { _updateSections(); showSecInfo(); };
+
+  function showSecInfo() {
+    const c = sectionConfig[$('sectionSelect').value] || {};
+    const p = [];
+    if (c.numQuestions > 0) p.push(`Số câu: ${c.numQuestions}`);
+    if (c.minutes > 0) p.push(`Thời gian thi: ${c.minutes} phút`);
+    $('secInfo').textContent = p.join(' · ');
+  }
+
+  function updateSubjects() {
+    const sel = $('subjectSelect'), prev = sel.value;
+    sel.innerHTML = '';
+    Object.keys(subjectsData).forEach(k => sel.appendChild(new Option(subjectsData[k].name, k)));
+    sel.value = subjectsData[prev] ? prev : (subjectsData.xstk ? 'xstk' : sel.value);
+    updateChapters();
+  }
+
+  async function loadCatalog() {
+    const res = await callGoogleAPI({ action: 'getCatalog' });
+    if (res && res.success) {
+      if (res.subjects && Object.keys(res.subjects).length) subjectsData = res.subjects;
+      sectionConfig = res.config || {};
+    }
+    updateSubjects();
+  }
+  updateSubjects();   // hiển thị bản mặc định ngay, rồi thay bằng dữ liệu từ máy chủ
+  loadCatalog();
+
+  function enterAdmin(token) {
+    adminToken = token;
+    $('loginScreen').style.display = 'none';
+    $('adminScreen').style.display = 'block';
+    $('txtPassword').value = ''; resetPasswordVisibility('txtPassword');
+    aFillSubjects();
+  }
+
+  function adminLogout() {
+    adminToken = '';
+    $('adminScreen').style.display = 'none';
+    $('loginScreen').style.display = 'block';
+    $('txtMSSV').value = ''; $('txtPassword').value = '';
+    loadCatalog();
+  }
+
+  async function adminCall(payload) {
+    const res = await callGoogleAPI({ ...payload, token: adminToken });
+    if (res && res.code === 'unauthorized') { alert('Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.'); adminLogout(); }
+    return res;
+  }
+
+  // ---- các ô chọn Môn / Chương / Bài của quản trị ----
+  function aFill(id, items, want) {
+    const s = $(id), prev = want !== undefined ? want : s.value;
+    s.innerHTML = '';
+    items.forEach(([v, t]) => s.appendChild(new Option(t, v)));
+    if (items.some(i => i[0] === prev)) s.value = prev;
+  }
+  const aChaps = () => (subjectsData[$('aSubject').value] || { chapters: {} }).chapters;
+  const aChap = () => aChaps()[$('aChapter').value];
+  function aFillSubjects(want, wantChap, wantSec) {
+    aFill('aSubject', Object.entries(subjectsData).map(([k, v]) => [k, v.name]), want);
+    aFillChapters(wantChap, wantSec);
+  }
+  function aFillChapters(want, wantSec) {
+    aFill('aChapter', Object.entries(aChaps()).map(([k, v]) => [k, v.name]), want);
+    aFillSections(wantSec);
+  }
+  function aFillSections(want) {
+    const c = aChap();
+    aFill('aSection', (c ? c.sections : []).map(x => [x.val, x.text]), want);
+    aLoadSection();
+  }
+
+  async function aSaveCatalog() {
+    const res = await adminCall({ action: 'adminSaveCatalog', catalog: subjectsData });
+    if (!res.success) { alert('Không lưu được: ' + (res.message || 'Hãy kiểm tra máy chủ Google Apps Script đã cập nhật chưa.')); return false; }
+    return true;
+  }
+
+  async function aAddSubject() {
+    const name = $('aNewSubject').value.trim();
+    if (!name) return alert('Nhập tên môn học.');
+    const key = 's' + Date.now().toString(36);
+    subjectsData[key] = { name, chapters: {} };
+    if (!(await aSaveCatalog())) { delete subjectsData[key]; return; }
+    $('aNewSubject').value = ''; aFillSubjects(key);
+  }
+
+  async function aAddChapter() {
+    const sk = $('aSubject').value, name = $('aNewChapter').value.trim();
+    if (!sk) return alert('Hãy chọn hoặc thêm môn học trước.');
+    if (!name) return alert('Nhập tên chương.');
+    const ch = subjectsData[sk].chapters;
+    const key = String(Math.max(0, ...Object.keys(ch).map(Number).filter(n => !isNaN(n))) + 1);
+    ch[key] = { name, sections: [] };
+    if (!(await aSaveCatalog())) { delete ch[key]; return; }
+    $('aNewChapter').value = ''; aFillChapters(key);
+  }
+
+  async function aAddSection() {
+    const sk = $('aSubject').value, ck = $('aChapter').value, c = aChap();
+    const text = $('aNewSection').value.trim();
+    if (!c) return alert('Hãy chọn hoặc thêm chương trước.');
+    if (!text) return alert('Nhập tên bài.');
+    const all = new Set(Object.values(subjectsData).flatMap(s => Object.values(s.chapters).flatMap(h => h.sections.map(x => x.val))));
+    let val = $('aNewSectionCode').value.trim() || `${sk}C${ck}.${c.sections.length + 1}`;
+    if (/[\\[\]:*?\/]/.test(val)) return alert('Mã bài không được chứa các ký tự \\ / ? * [ ] :');
+    if (all.has(val)) return alert('Mã bài "' + val + '" đã tồn tại. Hãy đặt mã khác.');
+    c.sections.push({ val, text });
+    if (!(await aSaveCatalog())) { c.sections.pop(); return; }
+    $('aNewSection').value = ''; $('aNewSectionCode').value = ''; aFillSections(val);
+  }
+
+  async function aDel(kind) {
+    const sk = $('aSubject').value, ck = $('aChapter').value, sec = $('aSection').value;
+    const label = { subject: 'MÔN HỌC (cả các chương, bài bên trong)', chapter: 'CHƯƠNG (cả các bài bên trong)', section: 'BÀI' }[kind];
+    if (!{ subject: sk, chapter: ck, section: sec }[kind]) return alert('Chưa chọn mục cần xóa.');
+    if (!confirm('Xóa ' + label + ' đang chọn?')) return;
+    const backup = JSON.stringify(subjectsData);
+    if (kind === 'subject') delete subjectsData[sk];
+    else if (kind === 'chapter') delete subjectsData[sk].chapters[ck];
+    else { const c = subjectsData[sk].chapters[ck]; c.sections = c.sections.filter(x => x.val !== sec); }
+    if (!(await aSaveCatalog())) { subjectsData = JSON.parse(backup); return; }
+    kind === 'subject' ? aFillSubjects() : kind === 'chapter' ? aFillChapters() : aFillSections();
+  }
+
+  // ---- nội dung câu hỏi + cấu hình bài thi ----
+  // Cú pháp: \begin{question} nội dung \Dung{...} \Sai{...} ... \end{question}
+  // (nội dung đáp án có thể chứa dấu { } lồng nhau, ví dụ $\frac{1}{2}$)
+  function parseQuestions(txt) {
+    const out = [], errs = [], t = txt.replace(/\r/g, '');
+    const nBegin = (t.match(/\\begin\{question\}/g) || []).length;
+    const re = /\\begin\{question\}([\s\S]*?)\\end\{question\}/g;
+    let m, idx = 0;
+    while ((m = re.exec(t))) {
+      idx++;
+      const body = m[1], opts = [], tok = /\\(Dung|Sai)\{/g;
+      let k, qText = null, bad = false;
+      while ((k = tok.exec(body))) {
+        if (qText === null) qText = body.slice(0, k.index);
+        let depth = 1, j = tok.lastIndex;
+        while (j < body.length && depth > 0) {
+          const ch = body[j];
+          if (ch === '\\') { j += 2; continue; }
+          if (ch === '{') depth++; else if (ch === '}') depth--;
+          j++;
+        }
+        if (depth !== 0) { bad = true; break; }
+        opts.push({ text: body.slice(tok.lastIndex, j - 1).replace(/\s+/g, ' ').trim(), isCorrect: k[1] === 'Dung' });
+        tok.lastIndex = j;
+      }
+      qText = (qText === null ? body : qText).replace(/\s+/g, ' ').trim();
+      if (bad || !qText || opts.length < 2 || opts.length > 6 || !opts.some(o => o.isCorrect)) errs.push(idx);
+      else out.push({ text: qText, options: opts });
+    }
+    if (nBegin !== idx) errs.push('thiếu \\end{question}');
+    else if (t.trim() && !nBegin) errs.push('không thấy \\begin{question}');
+    return { out, errs };
+  }
+
+  function aUpdateParseInfo() {
+    const r = parseQuestions($('aQText').value);
+    $('aParseInfo').style.color = r.errs.length ? '#b91c1c' : '#15803d';
+    $('aParseInfo').textContent = $('aQText').value.trim()
+      ? `Nhận dạng được ${r.out.length} câu.` + (r.errs.length ? ` Lỗi ở khối thứ: ${r.errs.join(', ')} (thiếu nội dung, <2 hoặc >6 đáp án, chưa có \\Dung{}, hoặc dấu { } chưa đóng).` : '')
+      : '';
+  }
+  document.addEventListener('DOMContentLoaded', () => $('aQText').addEventListener('input', aUpdateParseInfo));
+
+  async function aLoadSection() {
+    const tab = $('aSection').value;
+    ['aNumQ', 'aMinutes', 'aQuizPwd', 'aQText'].forEach(id => $(id).value = '');
+    $('aParseInfo').textContent = '';
+    if (!tab || !adminToken) return;
+    const res = await adminCall({ action: 'adminGetSection', tab });
+    if (!res.success || $('aSection').value !== tab) return;
+    const c = res.config || {};
+    $('aNumQ').value = c.numQuestions || '';
+    $('aMinutes').value = c.minutes || '';
+    $('aQuizPwd').value = c.quizPassword || '';
+    $('aQText').value = res.questionsText || '';
+    aUpdateParseInfo();
+  }
+
+  async function aSaveSection() {
+    const tab = $('aSection').value;
+    if (!tab) return alert('Hãy chọn một bài.');
+    const txt = $('aQText').value, r = parseQuestions(txt);
+    if (txt.trim() && r.errs.length) return alert('Có câu hỏi chưa hợp lệ (khối thứ ' + r.errs.join(', ') + '). Vui lòng sửa trước khi lưu.');
+    if (txt.trim() && !$('aQuizPwd').value.trim()) return alert('Hãy nhập Mật khẩu bài kiểm tra (sinh viên cần mật khẩu này để lấy đề).');
+    const numQ = Math.max(0, parseInt($('aNumQ').value, 10) || 0);
+    if (numQ && txt.trim() && numQ > r.out.length) return alert(`Số câu thi (${numQ}) lớn hơn số câu đang có (${r.out.length}).`);
+    const btn = $('btnSaveSection');
+    btn.disabled = true; btn.textContent = 'Đang lưu...';
+    const res = await adminCall({
+      action: 'adminSaveSection', tab,
+      config: { numQuestions: numQ, minutes: Math.max(0, parseInt($('aMinutes').value, 10) || 0), quizPassword: $('aQuizPwd').value.trim() },
+      questionsText: txt, questions: txt.trim() ? r.out : []
+    });
+    btn.disabled = false; btn.textContent = '💾 Lưu nội dung & cấu hình bài thi';
+    alert(res.success ? '✅ Đã lưu bài: ' + tab : 'Lỗi: ' + (res.message || 'không lưu được.'));
+  }
 
   function toggleWarning() { document.getElementById('cheatWarning').style.display = document.getElementById('quizMode').value === 'exam' ? 'block' : 'none'; }
   function togglePasswordSection() { let sec = document.getElementById('passwordSection'); sec.style.display = sec.style.display === 'block' ? 'none' : 'block'; }
@@ -539,6 +790,19 @@
       action: 'login', studentId: mssv, password: pwd
     });
 
+    if (res.success && res.isAdmin && res.token) {   // MSSV "admin" + đúng mật khẩu trong danh sách sinh viên
+      enterAdmin(res.token);
+      btn.textContent = 'Đăng nhập'; btn.disabled = false;
+      return;
+    }
+
+    if (res.success && mssv.toLowerCase() === 'admin' && !(res.isAdmin && res.token)) {
+      err.textContent = 'Đăng nhập admin đúng mật khẩu nhưng máy chủ Google Apps Script CHƯA được cập nhật (không trả về quyền quản trị). Hãy làm đủ 3 sửa trong Code.gs, dán file admin_extension.gs, rồi Deploy > Manage deployments > Edit > New version > Deploy.';
+      err.style.display = 'block';
+      btn.textContent = 'Đăng nhập'; btn.disabled = false;
+      return;
+    }
+
     if (res.success) {
       student.id = mssv;
       student.name = res.studentName || '';
@@ -638,13 +902,16 @@
 
   async function startQuiz() {
     const quizPwd = document.getElementById('txtQuizPassword').value.trim();
-    if (!quizPwd) { alert("Vui lòng nhập Mật khẩu bài kiểm tra để lấy đề!"); return; }
+    const c0 = sectionConfig[document.getElementById('sectionSelect').value] || {};
+    if (!quizPwd && c0.hasPassword !== false) { alert("Vui lòng nhập Mật khẩu bài kiểm tra để lấy đề!"); return; }
 
     const btnStart = document.getElementById('btnStartQuiz');
     btnStart.textContent = "Đang tải đề..."; btnStart.disabled = true;
 
     student.mode = document.getElementById('quizMode').value;
     student.tab = document.getElementById('sectionSelect').value;
+    const cfg = sectionConfig[student.tab] || {};
+    examMinutes = cfg.minutes > 0 ? cfg.minutes : EXAM_TIME_MINUTES;
     
     let res = await callGoogleAPI({ action: 'getQuestions', tabName: student.tab, quizPassword: quizPwd });
     
@@ -658,15 +925,19 @@
       document.getElementById('quizTabDisplay').textContent = `Mã bài tập: ${student.tab}`;
       
       if (student.mode === 'exam') {
-        document.getElementById('quizModeDisplay').textContent = `Thi (${EXAM_TIME_MINUTES} phút)`;
+        document.getElementById('quizModeDisplay').textContent = `Thi (${examMinutes} phút)`;
         let elem = document.documentElement;
         if (elem.requestFullscreen) elem.requestFullscreen().catch(e => console.log(e));
       } else {
         document.getElementById('quizModeDisplay').textContent = "Ôn luyện (Không tính giờ)";
       }
 
-      quizData = res.data; renderQuiz(); isQuizActive = true; 
-      if (student.mode === 'exam') startTimer(EXAM_TIME_MINUTES);
+      quizData = res.data;
+      if (cfg.numQuestions > 0 && cfg.numQuestions < quizData.length) {   // bốc ngẫu nhiên đúng số câu cấu hình
+        quizData = quizData.map(q => [Math.random(), q]).sort((a, b) => a[0] - b[0]).slice(0, cfg.numQuestions).map(x => x[1]);
+      }
+      renderQuiz(); isQuizActive = true; 
+      if (student.mode === 'exam') startTimer(examMinutes);
     } else {
       alert(res.message); 
     }
@@ -802,6 +1073,15 @@
     document.getElementById('dashboardScreen').style.display = 'block';
     document.getElementById('questionsArea').innerHTML = '';
   }
+</script>
+<script>
+  // Ẩn thanh tab khi đang làm bài kiểm tra, hiện lại khi quay về
+  (function () {
+    var quiz = document.getElementById('quizScreen');
+    function sync() { document.body.classList.toggle('in-quiz', quiz.style.display === 'block'); }
+    new MutationObserver(sync).observe(quiz, { attributes: true, attributeFilter: ['style'] });
+    sync();
+  })();
 </script>
 </body>
 </html>
