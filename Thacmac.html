@@ -86,6 +86,25 @@
     .class-box { display:none; }
     .class-box.active { display:block; }
     .view-hint { text-align:center; color:#777; font-style:italic; padding:20px; }
+
+    /* ===== PHÂN QUYỀN XEM ===== */
+    .tag { display:inline-block; padding:3px 9px; border-radius:12px; font-size:12px; font-weight:bold; }
+    .tag-topic { background:#e6fffa; color:#234e52; border:1px solid #81e6d9; }
+    .tag-week { background:#ebf4ff; color:#2c5282; border:1px solid #90cdf4; }
+    .u-tags { margin-top:4px; display:flex; gap:6px; flex-wrap:wrap; }
+    .lock-note { font-size:12.5px; color:#718096; font-style:italic; white-space:nowrap; }
+    .comment-summary-left .tag { margin-left:0; }
+    .access-bar { display:flex; flex-direction:column; gap:10px; margin-top:6px; padding-top:12px; border-top:1px dashed #cbd5e0; }
+    .access-bar .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .access-bar input[type="text"] { flex:1; min-width:220px; }
+    #adminState { font-size:13px; color:#4a5568; flex:1; min-width:200px; }
+    .access-bar input[type="password"] { flex:1; min-width:160px; padding:12px; font-size:15px; border:1px solid #ccc; border-radius:6px; font-family:inherit; }
+    .login-msg { font-size:13px; color:#c53030; min-height:1em; }
+    .login-hint { font-size:13px; color:#4a5568; }
+    .tag-mine { background:#fefcbf; color:#744210; border:1px solid #f6e05e; }
+    input[readonly] { background:#edf2f7 !important; color:#4a5568; }
+    .track-notice { display:none; margin-top:15px; padding:12px 15px; background:#f0fff4; border:1px solid #9ae6b4; border-left:4px solid #38a169; border-radius:6px; font-size:14px; }
+    .track-code { font-family:Consolas,monospace; font-size:1.2rem; letter-spacing:2px; background:#fff; padding:2px 8px; border-radius:4px; border:1px solid #9ae6b4; user-select:all; }
   </style>
 </head>
 <h1>Lớp thầy Khổng Văn Hải</h1>
@@ -194,6 +213,20 @@
         <option value="T6K4">Lớp Lý thuyết-Bài tập - Mã 174586 - Thứ 6 K4</option>
         <option value="T6K5">Lớp Lý thuyết-Bài tập - Mã 174587 - Thứ 6 K5</option>
     </select>
+
+    <div class="access-bar">
+      <div class="login-hint">Mặc định chỉ hiện Họ tên, Vấn đề và Tuần. Đăng nhập để xem nội dung chi tiết: sinh viên xem được thắc mắc của mình, giảng viên (MSSV: admin) xem được tất cả các lớp.</div>
+      <div class="row" id="loginBox">
+        <input type="text" id="loginId" placeholder="MSSV (giảng viên: admin)" autocomplete="username" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin();}">
+        <input type="password" id="loginPass" placeholder="Mật khẩu" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin();}">
+        <button type="button" class="btn-goto" id="btnLogin" onclick="doLogin()">🔑 Đăng nhập</button>
+      </div>
+      <div class="row" id="loggedBox" style="display:none">
+        <span id="adminState"></span>
+        <button type="button" class="btn-goto" onclick="doLogout()">Đăng xuất</button>
+      </div>
+      <div id="loginMsg" class="login-msg"></div>
+    </div>
   </div>
   <div id="viewHint" class="view-hint">Hãy chọn lớp ở trên để xem các thắc mắc của lớp.</div>
 
@@ -214,26 +247,57 @@
 <!-- ================= JAVASCRIPT XỬ LÝ ================= -->
 <script>
   const scriptURL = 'https://script.google.com/macros/s/AKfycbwSoACMV1Ux8ppJ2KkYAPJtyvvmB3yYnN0A4ErBRWh8rLd95fMcSWgsCd4QsSrbDgNXog/exec';
-  const PASSWORD_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyjzdIxwOAWdd5XReI3xM7sY-qzqXXImfrbu_fDX08pNU_9CqMlkVQXAjpp9Om-OYbbEg/exec';
-  
-  let masterPassword = "";
+  // Script đăng nhập (danh sách sinh viên). Mật khẩu KHÔNG được tải về trình duyệt.
+  const AUTH_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxsVA8vFd5GTeo2uKF0cx6uX8Cw9JbJDoUAOjlR2y0UU-4leE06D3af2RPh-sOiHlQ/exec';
 
-  fetch(PASSWORD_SCRIPT_URL)
-    .then(res => res.text())
-    .then(text => { masterPassword = text.trim(); })
-    .catch(err => console.error("Lỗi khi tải mật khẩu:", err));
-
-  window._reloaders = {}; 
+  window._reloaders = {};
   const classIds = ['T2K4', 'T2K5', 'T2K6', 'T3K4', 'T5K4', 'T5K5', 'T5K6', 'T6K1', 'T6K4', 'T6K5'];
 
+  // ====== PHÂN QUYỀN XEM NỘI DUNG CHI TIẾT ======
+  // - Mặc định: chỉ thấy Họ tên + Vấn đề + Tuần + Trạng thái
+  // - Sinh viên đăng nhập: xem chi tiết các thắc mắc do chính mình gửi
+  // - Giảng viên (admin): xem chi tiết tất cả các lớp, trả lời, đổi trạng thái
+  const SESSION_KEY = 'thacmac_session';
+  let isAdmin = false;
+  let me = null;      // { id, name, email }
+  let authToken = '';
+
+  // Tách thông tin từ nội dung thắc mắc
+  function parseComment(raw) {
+    const text = String(raw == null ? '' : raw);
+    const clean = text.replace(/\n?\[#TD:[a-z0-9]+\]/, '').trim();
+    const tm = clean.match(/\[Vấn đề:\s*([^\]]+)\]/);
+    const wm = clean.match(/\[(Tuần[^\]]+)\]/);
+    return {
+      clean: clean,
+      topic: tm ? tm[1].trim() : '',
+      week: wm ? wm[1].trim() : ''
+    };
+  }
+
+  function ownsComment(c) {
+    if (!me || !me.id) return false;
+    const id = me.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(^|[^A-Za-z0-9])' + id + '($|[^A-Za-z0-9])', 'i').test(String(c.name || ''));
+  }
+
+  function canView(c) {
+    return isAdmin || ownsComment(c);
+  }
 
   // ====== DỮ LIỆU TỔNG HỢP & HIỂN THỊ THEO LỚP ======
   const classLabels = {};
   document.querySelectorAll('#selView option[value]').forEach(o => { if (o.value) classLabels[o.value] = o.textContent.trim(); });
-  const classStats = {}; // chapter -> { total, unresolved: [...] }
+  const classStats = {};  // chapter -> { total, unresolved: [...] }
+  const classData = {};   // chapter -> commentsByParent
 
   function escapeHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function tagsHtml(topic, week) {
+    return (topic ? `<span class="tag tag-topic">${escapeHtml(topic)}</span>` : '') +
+           (week ? `<span class="tag tag-week">${escapeHtml(week)}</span>` : '');
   }
 
   function updateSummary() {
@@ -257,8 +321,8 @@
       <div class="unresolved-item">
         <div>
           <div class="u-class">${escapeHtml(classLabels[u.chapter] || u.chapter)}</div>
-          <div><span class="u-name">${escapeHtml(u.name)}</span><span class="u-time">${escapeHtml(u.time)}</span></div>
-          <div class="u-preview">${escapeHtml(u.preview)}</div>
+          <div><span class="u-name">${escapeHtml(u.name)}</span></div>
+          <div class="u-tags">${tagsHtml(u.topic, u.week)}</div>
         </div>
         <button type="button" class="btn-goto" onclick="gotoComment('${u.chapter}', '${u.safeId}')">Xem ▸</button>
       </div>`).join('');
@@ -282,8 +346,8 @@
     showClass(chapter);
     const details = document.getElementById(`details-${chapter}-${safeId}`);
     if (details && !details.classList.contains('active')) toggleDetails(details.id);
-    const box = document.getElementById('box-' + chapter);
-    (details || box).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const target = details || document.getElementById(`sum-${chapter}-${safeId}`) || document.getElementById('box-' + chapter);
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   function toggleAttendanceFields() {
@@ -300,24 +364,21 @@
     }
   }
 
+  // Escape HTML rồi mới biến link thành nút bấm (tránh chèn mã độc)
   function makeLinksClickable(text) {
-    const urlRegex = /(https?:\/\/[^\s]+)/g;
-    return text.replace(urlRegex, function(url) {
-      return `<a href="${url}" target="_blank" style="color: #2b6cb0; font-weight: bold; text-decoration: underline;">[Xem Minh Chứng]</a>`;
+    const safe = escapeHtml(text);
+    const urlRegex = /(https?:\/\/.+?)(?=&quot;|&#39;|&lt;|&gt;|\s|$)/g;
+    return safe.replace(urlRegex, function(url) {
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: #2b6cb0; font-weight: bold; text-decoration: underline;">[Xem Minh Chứng]</a>`;
     });
   }
 
-  // Hàm Mở rộng / Thu gọn chi tiết
   function toggleDetails(id) {
     const detailsDiv = document.getElementById(id);
     const btn = document.getElementById(`btn-${id}`);
     if (detailsDiv) {
       detailsDiv.classList.toggle('active');
-      if (detailsDiv.classList.contains('active')) {
-        btn.innerText = 'Thu gọn ▴';
-      } else {
-        btn.innerText = 'Xem thêm ▾';
-      }
+      if (btn) btn.innerText = detailsDiv.classList.contains('active') ? 'Thu gọn ▴' : 'Xem thêm ▾';
     }
   }
 
@@ -326,42 +387,116 @@
     if (form) form.classList.toggle('active');
   }
 
-  function markResolved(chapter, parentId) {
-    if (!masterPassword) {
-      alert("Hệ thống chưa tải xong mật khẩu hoặc link tải mật khẩu bị lỗi. Vui lòng thử lại sau giây lát.");
-      return;
+  // ====== ĐĂNG NHẬP (SINH VIÊN / GIẢNG VIÊN) ======
+  function updateAccessUI() {
+    const logged = !!me;
+    document.getElementById('loginBox').style.display = logged ? 'none' : 'flex';
+    document.getElementById('loggedBox').style.display = logged ? 'flex' : 'none';
+    if (logged) {
+      document.getElementById('adminState').innerText = isAdmin
+        ? '✅ Giảng viên: xem được nội dung chi tiết của tất cả các lớp'
+        : `✅ ${me.name || me.id} (${me.id}): xem được nội dung các thắc mắc do bạn gửi`;
     }
+  }
 
-    const pass = prompt("DÀNH CHO GIẢNG VIÊN:\nVui lòng nhập mật khẩu quản lý để chuyển trạng thái thành Đã giải quyết:");
-    if (pass === null) return; 
-    
-    if (pass === masterPassword) {
-      const formData = new URLSearchParams();
-      formData.append('chapter', chapter);
-      formData.append('name', 'Hệ thống');
-      formData.append('email', '');
-      formData.append('comment', '[ĐÃ GIẢI QUYẾT] Giảng viên đã xem xét và giải quyết.');
-      formData.append('parentId', parentId);
-
-      fetch(scriptURL, { method: 'POST', body: formData, mode: 'no-cors' })
-        .then(() => {
-          alert("Chuyển trạng thái thành công!");
-          if (window._reloaders[chapter]) window._reloaders[chapter]();
-        })
-        .catch(() => alert('Lỗi kết nối khi cập nhật trạng thái.'));
+  // Sinh viên đã đăng nhập thì tự điền họ tên - MSSV và email vào form gửi thắc mắc
+  function applyFormIdentity() {
+    const nameEl = document.getElementById('stuName');
+    const mailEl = document.getElementById('stuEmail');
+    if (me && !isAdmin) {
+      nameEl.value = `${me.name || ''} - ${me.id}`.replace(/^ - /, '');
+      nameEl.readOnly = true;
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(me.email || '')) { mailEl.value = me.email; mailEl.readOnly = true; }
+      else { mailEl.readOnly = false; }
     } else {
-      alert("Sai mật khẩu! Không thể thay đổi trạng thái.");
+      if (nameEl.readOnly) nameEl.value = '';
+      if (mailEl.readOnly) mailEl.value = '';
+      nameEl.readOnly = false;
+      mailEl.readOnly = false;
     }
+  }
+
+  function saveSession() {
+    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ me, isAdmin, authToken })); } catch (e) {}
+  }
+  function restoreSession() {
+    try {
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d && d.me && d.me.id) { me = d.me; isAdmin = !!d.isAdmin; authToken = d.authToken || ''; }
+    } catch (e) {}
+  }
+
+  function doLogin() {
+    const id = document.getElementById('loginId').value.trim();
+    const pw = document.getElementById('loginPass').value.trim();
+    const msg = document.getElementById('loginMsg');
+    const btn = document.getElementById('btnLogin');
+    if (!id || !pw) { msg.innerText = 'Vui lòng nhập đầy đủ MSSV và mật khẩu.'; return; }
+
+    msg.innerText = '';
+    btn.disabled = true; btn.innerText = 'Đang đăng nhập...';
+
+    fetch(AUTH_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'login', studentId: id, password: pw })
+    })
+      .then(res => res.json())
+      .then(res => {
+        if (res && res.success) {
+          me = { id: id, name: String(res.studentName || '').trim(), email: String(res.email || '').trim() };
+          isAdmin = !!res.isAdmin;
+          authToken = res.token || '';
+          saveSession();
+          document.getElementById('loginPass').value = '';
+          renderAll();
+          applyFormIdentity();
+        } else {
+          msg.innerText = (res && res.message) || 'Đăng nhập không thành công.';
+        }
+      })
+      .catch(() => { msg.innerText = 'Lỗi kết nối máy chủ đăng nhập. Vui lòng thử lại.'; })
+      .finally(() => { btn.disabled = false; btn.innerText = '🔑 Đăng nhập'; });
+  }
+
+  function doLogout() {
+    me = null; isAdmin = false; authToken = '';
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    document.getElementById('loginId').value = '';
+    document.getElementById('loginPass').value = '';
+    renderAll();
+    applyFormIdentity();
+  }
+
+  function markResolved(chapter, parentId) {
+    if (!isAdmin) { alert("Chỉ giảng viên mới có quyền này."); return; }
+
+    const formData = new URLSearchParams();
+    formData.append('chapter', chapter);
+    formData.append('name', 'Hệ thống');
+    formData.append('email', '');
+    formData.append('comment', '[ĐÃ GIẢI QUYẾT] Giảng viên đã xem xét và giải quyết.');
+    formData.append('parentId', parentId);
+
+    fetch(scriptURL, { method: 'POST', body: formData, mode: 'no-cors' })
+      .then(() => {
+        alert("Chuyển trạng thái thành công!");
+        if (window._reloaders[chapter]) window._reloaders[chapter]();
+      })
+      .catch(() => alert('Lỗi kết nối khi cập nhật trạng thái.'));
   }
 
   function submitReply(event, chapter, originalParentId) {
     event.preventDefault();
+    if (!isAdmin) { alert("Chỉ giảng viên mới có quyền trả lời."); return; }
 
     const form = event.target;
     const nameInput = form.querySelector('.reply-name');
     const textInput = form.querySelector('.reply-text');
     const submitBtn = form.querySelector('.btn-submit');
-    
+
     submitBtn.innerText = 'Đang gửi...';
     submitBtn.disabled = true;
 
@@ -370,14 +505,14 @@
     formData.append('name', nameInput.value);
     formData.append('email', '');
     formData.append('comment', textInput.value);
-    formData.append('parentId', originalParentId); 
+    formData.append('parentId', originalParentId);
 
     fetch(scriptURL, { method: 'POST', body: formData, mode: 'no-cors' })
       .then(() => {
         textInput.value = '';
         submitBtn.innerText = 'Gửi phản hồi';
         submitBtn.disabled = false;
-        
+
         const container = form.closest('.reply-form-container');
         if (container) container.classList.remove('active');
 
@@ -390,9 +525,101 @@
       });
   }
 
-  function setupClassSection(chapter) {
+  // ====== VẼ DANH SÁCH THẮC MẮC CỦA MỘT LỚP ======
+  function renderClass(chapter) {
+    const commentsByParent = classData[chapter];
+    if (!commentsByParent) return;
     const listId = `list-${chapter}`;
 
+    function renderCommentsTree(parentId, level) {
+      const children = commentsByParent[parentId];
+      if (!children || children.length === 0) return '';
+
+      let html = '';
+      children.forEach(c => {
+        if (level === 0) {
+          const p = c.p;
+          const can = canView(c);
+          const mine = !isAdmin && can;
+          const isResolved = (commentsByParent[c.id] || []).some(ch => String(ch.comment).includes("[ĐÃ GIẢI QUYẾT]"));
+          const statusBadge = isResolved
+            ? `<span class="badge badge-resolved">Đã giải quyết</span>`
+            : `<span class="badge badge-unresolved">Chưa giải quyết</span>`;
+          const resolveBtn = (isAdmin && !isResolved)
+            ? `<button class="btn-status" onclick="markResolved('${chapter}', '${c.id}')">✔ Chuyển sang Đã giải quyết</button>`
+            : '';
+          const safeToggleId = `details-${chapter}-${c.safeId}`;
+
+          // Phần rút gọn: ai cũng thấy (Họ tên, Vấn đề, Tuần, Trạng thái)
+          const summary = `
+            <div class="comment-summary" id="sum-${chapter}-${c.safeId}" ${can ? `onclick="toggleDetails('${safeToggleId}')"` : ''}>
+              <div class="comment-summary-left">
+                <strong style="color: #d9534f; font-size: 1.05rem;">${escapeHtml(c.name)}</strong>
+                ${tagsHtml(p.topic, p.week)}
+                ${mine ? '<span class="tag tag-mine">Của bạn</span>' : ''}
+                ${statusBadge}
+              </div>
+              ${can
+                ? `<button type="button" class="btn-toggle-details" id="btn-${safeToggleId}">Xem thêm ▾</button>`
+                : `<span class="lock-note">🔒 Nội dung chi tiết đã ẩn</span>`}
+            </div>`;
+
+          // Phần chi tiết: chỉ giảng viên hoặc sinh viên gửi (có mã) mới được vẽ ra
+          let details = '';
+          if (can) {
+            details = `
+              <div class="comment-details" id="${safeToggleId}">
+                <div style="font-size: 0.85em; color: #888; margin-top: 5px;">Thời gian gửi: ${escapeHtml(c.time)}</div>
+                <div style="margin-top: 8px; white-space: pre-wrap; line-height: 1.5; color: #333;">${makeLinksClickable(p.clean)}</div>
+
+                ${isAdmin ? `
+                <div style="margin-top: 12px; margin-bottom: 5px;">
+                  <button class="btn-reply" onclick="toggleReplyForm('${chapter}', '${c.safeId}')">↩ Trả lời sinh viên</button>
+                  ${resolveBtn}
+                </div>
+                <div class="reply-form-container" id="reply-form-${chapter}-${c.safeId}">
+                  <form class="form-group" onsubmit="submitReply(event, '${chapter}', '${c.id}')">
+                    <input type="text" class="reply-name" value="Giảng viên" required>
+                    <textarea class="reply-text" placeholder="Nhập phản hồi..." rows="2" required></textarea>
+                    <button type="submit" class="btn-submit" style="background-color: #0056b3; width:auto;">Gửi phản hồi</button>
+                  </form>
+                </div>` : ''}
+
+                <div class="comment-children">
+                  ${renderCommentsTree(c.id, level + 1)}
+                </div>
+              </div>`;
+          }
+
+          html += `<div class="comment-node comment-level-0">${summary}${details}</div>`;
+        } else {
+          // Phản hồi của giảng viên (chỉ được vẽ khi người xem có quyền xem thắc mắc gốc)
+          html += `
+            <div class="comment-node comment-level-${level}" style="margin-bottom: 12px;">
+              <strong style="color: #2b6cb0;">${escapeHtml(c.name)}</strong>
+              <span style="font-size: 0.8em; color: #888; margin-left: 10px;">${escapeHtml(c.time)}</span>
+              <div style="margin-top: 5px; white-space: pre-wrap; line-height: 1.5; color: #333;">${makeLinksClickable(c.comment)}</div>
+              <div class="comment-children">
+                ${renderCommentsTree(c.id, level + 1)}
+              </div>
+            </div>`;
+        }
+      });
+      return html;
+    }
+
+    // Giữ trạng thái đang mở/đóng khi vẽ lại
+    const openIds = Array.from(document.querySelectorAll(`#${listId} .comment-details.active`)).map(d => d.id);
+    document.getElementById(listId).innerHTML = renderCommentsTree("root", 0) || '<i style="color:#777;">Chưa có thắc mắc nào.</i>';
+    openIds.forEach(id => { if (document.getElementById(id)) toggleDetails(id); });
+  }
+
+  function renderAll() {
+    classIds.forEach(renderClass);
+    updateAccessUI();
+  }
+
+  function setupClassSection(chapter) {
     function loadComments() {
       const fetchUrl = `${scriptURL}?chapter=${encodeURIComponent(chapter)}&t=${new Date().getTime()}`;
 
@@ -400,117 +627,33 @@
         .then(res => res.json())
         .then(data => {
           const commentsByParent = {};
-          
+
           data.forEach(c => {
-            const id = c.id || c.time; 
+            const id = c.id || c.time;
             c.id = id;
             c.safeId = id.toString().replace(/[^a-zA-Z0-9]/g, '_');
+            c.p = parseComment(c.comment);
             const parentKey = (c.parentId && c.parentId !== "null" && c.parentId !== "") ? c.parentId : "root";
-            
-            if (!commentsByParent[parentKey]) {
-              commentsByParent[parentKey] = [];
-            }
+            if (!commentsByParent[parentKey]) commentsByParent[parentKey] = [];
             commentsByParent[parentKey].push(c);
           });
 
           if (commentsByParent["root"]) commentsByParent["root"].reverse();
+          classData[chapter] = commentsByParent;
 
-          // Thống kê cho phần tổng quan
+          // Thống kê cho phần tổng quan (chỉ Họ tên, Vấn đề, Tuần - không có nội dung chi tiết)
           const rootList = commentsByParent["root"] || [];
           classStats[chapter] = {
             total: rootList.length,
             unresolved: rootList
-              .filter(c => !(commentsByParent[c.id] || []).some(ch => ch.comment.includes("[ĐÃ GIẢI QUYẾT]")))
-              .map(c => ({ id: c.id, safeId: c.safeId, name: c.name, time: c.time,
-                           preview: String(c.comment).split('\n').filter(l => l.trim() && !/^🔗/.test(l)).slice(0,3).join('\n').replace(/https?:\/\/\S+/g,'[link]').slice(0,200) }))
+              .filter(c => !(commentsByParent[c.id] || []).some(ch => String(ch.comment).includes("[ĐÃ GIẢI QUYẾT]")))
+              .map(c => ({ id: c.id, safeId: c.safeId, name: c.name, topic: c.p.topic, week: c.p.week }))
           };
           updateSummary();
-
-          function renderCommentsTree(parentId, level) {
-            const children = commentsByParent[parentId];
-            if (!children || children.length === 0) return '';
-
-            let html = '';
-            children.forEach(c => {
-              const formattedComment = makeLinksClickable(c.comment);
-              
-              let isResolved = false;
-              if (level === 0 && commentsByParent[c.id]) {
-                isResolved = commentsByParent[c.id].some(child => child.comment.includes("[ĐÃ GIẢI QUYẾT]"));
-              }
-
-              let statusBadge = "";
-              let resolveBtn = "";
-              
-              if (level === 0) {
-                if (isResolved) {
-                  statusBadge = `<span class="badge badge-resolved">Đã giải quyết</span>`;
-                } else {
-                  statusBadge = `<span class="badge badge-unresolved">Chưa giải quyết</span>`;
-                  resolveBtn = `<button class="btn-status" onclick="markResolved('${chapter}', '${c.id}')">✔ Chuyển sang Đã giải quyết</button>`;
-                }
-                
-                // MÃ CHO LEVEL 0 (Thắc mắc gốc của sinh viên: Dạng thu gọn)
-                const safeToggleId = `details-${chapter}-${c.safeId}`;
-                html += `
-                  <div class="comment-node comment-level-0">
-                    
-                    <!-- Phần hiển thị rút gọn -->
-                    <div class="comment-summary" onclick="toggleDetails('${safeToggleId}')">
-                      <div class="comment-summary-left">
-                        <strong style="color: #d9534f; font-size: 1.05rem;">${c.name}</strong> 
-                        ${statusBadge}
-                      </div>
-                      <button type="button" class="btn-toggle-details" id="btn-${safeToggleId}">Xem thêm ▾</button>
-                    </div>
-                    
-                    <!-- Phần nội dung chi tiết ẩn đi -->
-                    <div class="comment-details" id="${safeToggleId}">
-                      <div style="font-size: 0.85em; color: #888; margin-top: 5px;">Thời gian gửi: ${c.time}</div>
-                      <div style="margin-top: 8px; white-space: pre-wrap; line-height: 1.5; color: #333;">${formattedComment}</div>
-                      
-                      <div style="margin-top: 12px; margin-bottom: 5px;">
-                        <button class="btn-reply" onclick="toggleReplyForm('${chapter}', '${c.safeId}')">↩ Trả lời sinh viên</button>
-                        ${resolveBtn}
-                      </div>
-
-                      <div class="reply-form-container" id="reply-form-${chapter}-${c.safeId}">
-                        <form class="form-group" onsubmit="submitReply(event, '${chapter}', '${c.id}')">
-                          <input type="text" class="reply-name" value="Giảng viên" required>
-                          <textarea class="reply-text" placeholder="Nhập phản hồi..." rows="2" required></textarea>
-                          <button type="submit" class="btn-submit" style="background-color: #0056b3; width:auto;">Gửi phản hồi</button>
-                        </form>
-                      </div>
-                      
-                      <!-- Các phản hồi của Giảng viên -->
-                      <div class="comment-children">
-                        ${renderCommentsTree(c.id, level + 1)}
-                      </div>
-                    </div>
-                  </div>
-                `;
-              } else {
-                // MÃ CHO LEVEL > 0 (Phản hồi của giảng viên: Hiển thị dạng text không cần đóng gói thu gọn)
-                html += `
-                  <div class="comment-node comment-level-${level}" style="margin-bottom: 12px;">
-                    <strong style="color: #2b6cb0;">${c.name}</strong> 
-                    <span style="font-size: 0.8em; color: #888; margin-left: 10px;">${c.time}</span>
-                    <div style="margin-top: 5px; white-space: pre-wrap; line-height: 1.5; color: #333;">${formattedComment}</div>
-                    <div class="comment-children">
-                      ${renderCommentsTree(c.id, level + 1)}
-                    </div>
-                  </div>
-                `;
-              }
-            });
-            return html;
-          }
-
-          const finalHtml = renderCommentsTree("root", 0);
-          document.getElementById(listId).innerHTML = finalHtml || '<i style="color:#777;">Chưa có thắc mắc nào.</i>';
+          renderClass(chapter);
         })
         .catch(() => {
-          document.getElementById(listId).innerHTML = '<i style="color:red;">Đang chờ phản hồi từ máy chủ...</i>';
+          document.getElementById(`list-${chapter}`).innerHTML = '<i style="color:red;">Đang chờ phản hồi từ máy chủ...</i>';
           if (!classStats[chapter]) { classStats[chapter] = { total: 0, unresolved: [] }; updateSummary(); }
         });
     }
@@ -519,19 +662,20 @@
     loadComments();
   }
 
-  classIds.forEach(chapter => {
-    setupClassSection(chapter);
-  });
+  restoreSession();
+  classIds.forEach(setupClassSection);
+  updateAccessUI();
+  applyFormIdentity();
 
   document.getElementById('studentForm').addEventListener('submit', function(e) {
     e.preventDefault();
-    
+
     const chapter = document.getElementById('selClass').value;
     const type = document.getElementById('selType').value;
     const name = document.getElementById('stuName').value;
     const email = document.getElementById('stuEmail').value;
     const detail = document.getElementById('stuDetail').value;
-    
+
     let finalComment = `[Vấn đề: ${type}]\n`;
     if (type === 'Điểm danh') {
       const week = document.getElementById('selWeek').value;
@@ -540,7 +684,7 @@
     }
     finalComment += `\nChi tiết: ${detail}`;
 
-    const submitBtn = this.querySelector('button');
+    const submitBtn = this.querySelector('button[type="submit"]');
     submitBtn.innerText = 'Đang gửi dữ liệu...';
     submitBtn.disabled = true;
 
@@ -553,13 +697,14 @@
 
     fetch(scriptURL, { method: 'POST', body: formData, mode: 'no-cors' })
       .then(() => {
-        alert("Gửi thắc mắc thành công! Hệ thống sẽ hiển thị nội dung bên dưới.");
+        alert(me && !isAdmin ? "Gửi thắc mắc thành công! Bạn có thể theo dõi nội dung ở danh sách bên dưới." : "Gửi thắc mắc thành công! Hãy đăng nhập để theo dõi nội dung thắc mắc của bạn.");
         this.reset();
+        applyFormIdentity();
         showClass(chapter);
-        toggleAttendanceFields(); 
+        toggleAttendanceFields();
         submitBtn.innerText = 'Gửi Thắc Mắc';
         submitBtn.disabled = false;
-        
+
         if (window._reloaders[chapter]) window._reloaders[chapter]();
       })
       .catch(() => {
