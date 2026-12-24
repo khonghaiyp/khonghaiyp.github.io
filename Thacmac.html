@@ -102,6 +102,34 @@
     .login-msg { font-size:13px; color:#c53030; min-height:1em; }
     .login-hint { font-size:13px; color:#4a5568; }
     .tag-mine { background:#fefcbf; color:#744210; border:1px solid #f6e05e; }
+    .list-tools { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+    .list-tools label { display:flex; flex-direction:column; gap:4px; flex:1 1 170px; min-width:0; font-size:13px; font-weight:bold; }
+    .list-tools select { width:100%; padding:9px; font-size:14px; }
+    .group-title { font-weight:bold; color:#2c5282; margin:14px 0 6px; font-size:14px; }
+
+    /* ===== QUẢN LÝ LỚP (ADMIN) ===== */
+    .admin-box { border-top-color:#2f855a; }
+    .admin-box h2 { color:#2f855a; }
+    .cfg-notice { display:none; padding:10px 14px; margin-bottom:14px; background:#fffaf0; border:1px solid #fbd38d; border-radius:6px; font-size:14px; }
+    .cfg-msg { font-size:14px; min-height:1.6em; margin:8px 0; color:#2f855a; }
+    .cfg-msg.error { color:#c53030; }
+    .add-class { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+    .add-class label { display:flex; flex-direction:column; gap:4px; font-size:13px; font-weight:bold; flex:1 1 130px; }
+    .add-class input, .admin-class input, input[type="date"] { padding:12px; font-size:15px; border:1px solid #ccc; border-radius:6px; font-family:inherit; width:100%; }
+    .admin-class { border:1px solid #e2e8f0; border-radius:8px; padding:12px 14px; margin-bottom:10px; }
+    .admin-class.is-new { border-color:#38a169; background:#f0fff4; }
+    .admin-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .admin-row .grow { flex:1 1 260px; font-weight:bold; }
+    .feature-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; font-size:13px; }
+    .feature-on { background:#e6fffa; color:#234e52; border:1px solid #81e6d9; border-radius:14px; padding:4px 6px 4px 12px; font-weight:bold; }
+    .feature-on button { background:none; border:none; cursor:pointer; color:#c53030; font-weight:bold; padding:2px 6px; }
+    .feature-add { background:#fff; border:1px dashed #2f855a; color:#2f855a; border-radius:14px; padding:5px 12px; cursor:pointer; font-weight:bold; font-size:13px; font-family:inherit; }
+    .feature-add:hover { background:#f0fff4; }
+    .btn-danger { color:#c53030; }
+    .week-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:7px 0; border-bottom:1px solid #e2e8f0; font-size:14px; }
+    .week-row .grow { flex:1 1 200px; }
+    .admin-box button:disabled { opacity:.5; cursor:default; }
+
     input[readonly] { background:#edf2f7 !important; color:#4a5568; }
     .track-notice { display:none; margin-top:15px; padding:12px 15px; background:#f0fff4; border:1px solid #9ae6b4; border-left:4px solid #38a169; border-radius:6px; font-size:14px; }
     .track-code { font-family:Consolas,monospace; font-size:1.2rem; letter-spacing:2px; background:#fff; padding:2px 8px; border-radius:4px; border:1px solid #9ae6b4; user-select:all; }
@@ -121,7 +149,7 @@
 
   <!-- ================= FORM ĐIỀN THẮC MẮC DÀNH CHO SINH VIÊN ================= -->
   <div class="chapter-box box-student">
-    <h2>Gửi Thắc Mắc Mới (Dành cho Sinh viên)</h2>
+    <h2>Gửi Thắc Mắc Mới </h2>
 
     <!-- TỔNG QUAN: tổng số thắc mắc, số chưa giải quyết, liệt kê từng thắc mắc chưa giải quyết -->
     <div class="summary-box" id="summaryBox">
@@ -130,60 +158,63 @@
         <div class="stat stat-unresolved">Số thắc mắc chưa giải quyết<b id="statUnresolved">...</b></div>
       </div>
       <div class="unresolved-title">Danh sách thắc mắc chưa giải quyết:</div>
+      <div class="list-tools">
+        <label>Sắp xếp
+          <select id="sumSort" onchange="updateSummary()">
+            <option value="class" selected>Theo lớp</option>
+            <option value="week">Theo tuần</option>
+            <option value="new">Mới nhất trước</option>
+          </select>
+        </label>
+        <label>Lớp <select id="sumClass" onchange="updateSummary()"><option value="" data-fixed>Tất cả các lớp</option></select></label>
+        <label>Tuần <select id="sumWeek" onchange="updateSummary()"></select></label>
+      </div>
       <div id="unresolvedList"><i style="color:#777;">Đang tải dữ liệu...</i></div>
     </div>
 
-    <form id="studentForm" class="form-group">
+    <!-- ĐĂNG NHẬP: chưa đăng nhập thì form gửi thắc mắc bị ẩn -->
+    <div class="access-bar">
+      <div class="login-hint"><b>Bắt buộc đăng nhập để gửi thắc mắc.</b> Sau khi đăng nhập, sinh viên xem được nội dung thắc mắc của mình, giảng viên xem được tất cả các lớp.</div>
+      <div class="row" id="loginBox">
+        <input type="text" id="loginId" placeholder="MSSV" autocomplete="username" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin();}">
+        <input type="password" id="loginPass" placeholder="Mật khẩu" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin();}">
+        <button type="button" class="btn-goto" id="btnLogin" onclick="doLogin()">🔑 Đăng nhập</button>
+      </div>
+      <div class="row" id="loggedBox" style="display:none">
+        <span id="adminState"></span>
+        <button type="button" class="btn-goto" onclick="doLogout()">Đăng xuất</button>
+      </div>
+      <div id="loginMsg" class="login-msg"></div>
+    </div>
+
+    <form id="studentForm" class="form-group" style="display:none">
       
       <label style="font-weight: bold; margin-bottom: -5px;">Bước 1: Chọn lớp của bạn</label>
       <select id="selClass" required onchange="showClass(this.value)">
-        <option value="" disabled selected>-- Chọn lớp học --</option>
-        <option value="T2K4">Lớp Lý thuyết-Bài tập - Mã 173929 - Thứ 2 K4</option>
-        <option value="T2K5">Lớp Lý thuyết-Bài tập - Mã 173930 - Thứ 2 K5</option>
-        <option value="T2K6">Lớp Lý thuyết-Bài tập - Mã 173931 - Thứ 2 K6</option>
-        <option value="T3K4">Lớp Lý thuyết-Bài tập - Mã 173539 - Thứ 3 K4</option>
-        <option value="T5K4">Lớp Bài tập - Mã 171840 - Thứ 5 K4</option>
-        <option value="T5K5">Lớp Bài tập - Mã 171854 - Thứ 5 K5</option>
-        <option value="T5K6">Lớp Bài tập - Mã 171853 - Thứ 5 K6</option>
-        <option value="T6K1">Lớp Bài tập - Mã 765592 - Thứ 6 K1</option>
-        <option value="T6K4">Lớp Lý thuyết-Bài tập - Mã 174586 - Thứ 6 K4</option>
-        <option value="T6K5">Lớp Lý thuyết-Bài tập - Mã 174587 - Thứ 6 K5</option>
+        <option value="" data-fixed disabled selected>-- Chọn lớp học --</option>
       </select>
 
       <label style="font-weight: bold; margin-bottom: -5px; margin-top: 10px;">Bước 2: Chọn loại thắc mắc</label>
       <select id="selType" required onchange="toggleAttendanceFields()">
         <option value="" disabled selected>-- Chọn loại thắc mắc --</option>
-        <option value="Điểm danh">1. Điểm danh</option>
-        <option value="Điểm tích cực">2. Điểm tích cực</option>
       </select>
+      <div id="noFeature" class="login-hint" style="display:none">Lớp này chưa mở chức năng nào. Em vui lòng liên hệ giảng viên.</div>
 
       <!-- BƯỚC 3: Điểm danh (Ẩn/Hiện tự động) -->
       <div id="attendanceFields" class="form-group" style="display: none; border-left: 4px solid #2b6cb0; padding-left: 15px; margin-left: 5px; background: #e2e8f0; padding: 15px; border-radius: 0 6px 6px 0;">
         <label style="font-weight: bold; font-size: 14px;">Bước 3: Dành riêng cho thắc mắc Điểm danh</label>
         <select id="selWeek">
-          <option value="" disabled selected>-- Chọn tuần điểm danh --</option>
-          <option value="Tuần 1 (7-13/9)">Điểm danh tuần 1 (7-13/9)</option>
-          <option value="Tuần 2 (14-20/9)">Điểm danh tuần 2 (14-20/9)</option>
-          <option value="Tuần 3 (21-27/9)">Điểm danh tuần 3 (21-27/9)</option>
-          <option value="Tuần 4 (28-4/10)">Điểm danh tuần 4 (28-4/10)</option>
-          <option value="Tuần 5 (5-11/10)">Điểm danh tuần 5 (5-11/10)</option>
-          <option value="Tuần 6 (12-18/10)">Điểm danh tuần 6 (12-18/10)</option>
-          <option value="Tuần 7 (19-25/10)">Điểm danh tuần 7 (19-25/10)</option>
-          <option value="Tuần 8 (26-1/11)">Điểm danh tuần 8 (26-1/11)</option>
-          <option value="Tuần 9 (2-8/11)">Điểm danh tuần 9 (2-8/11) / Thi</option>
-          <option value="Tuần 10 (9-15/11)">Điểm danh tuần 10 (9-15/11)</option>
-          <option value="Tuần 11 (16-22/11)">Điểm danh tuần 11 (16-22/11)</option>
-          <option value="Tuần 12 (23-29/11)">Điểm danh tuần 12 (23-29/11)</option>
-          <option value="Tuần 13 (30-6/12)">Điểm danh tuần 13 (30-6/12)</option>
-          <option value="Tuần 14 (7-13/12)">Điểm danh tuần 14 (7-13/12)</option>
-          <option value="Tuần 15 (14-20/12)">Điểm danh tuần 15 (14-20/12)</option>
-          <option value="Tuần 16 (21-27/12)">Điểm danh tuần 16 (21-27/12)</option>
-          <option value="Tuần 17 (28-3/1)">Điểm danh tuần 17 (28-3/1)</option>
-          <option value="Tuần 18 (4-10/1)">Điểm danh tuần 18 (4-10/1)</option>
-          <option value="Tuần 19 (11-17/1)">Điểm danh tuần 19 (11-17/1)</option>
+          <option value="" disabled selected>-- Chọn tuần --</option>
         </select>
         <input type="url" id="linkProof" placeholder="Dán link Google Drive chứa file minh chứng vào đây (Bắt buộc)">
         <div class="link-note">Lưu ý: Nhớ mở quyền truy cập link Google Drive (Bất kỳ ai có đường liên kết) để Giảng viên có thể xem.</div>
+      </div>
+
+      <!-- BƯỚC 3: Xin nghỉ học (Ẩn/Hiện tự động) -->
+      <div id="leaveFields" class="form-group" style="display: none; border-left: 4px solid #2b6cb0; background: #e2e8f0; padding: 15px; margin-left: 5px; border-radius: 0 6px 6px 0;">
+        <label for="leaveWeek" style="font-weight: bold; font-size: 14px;">Bước 3: Tuần xin nghỉ học</label>
+        <select id="leaveWeek"><option value="" disabled selected>-- Chọn tuần --</option></select>
+        <input type="url" id="leaveProof" placeholder="Link Google Drive chứa minh chứng, ví dụ giấy khám bệnh (không bắt buộc)">
       </div>
 
       <label style="font-weight: bold; margin-bottom: -5px; margin-top: 10px;">Thông tin chi tiết</label>
@@ -199,48 +230,59 @@
   <h1 style="color: #d9534f; margin-bottom: 30px;">Tiến Độ Giải Quyết (Theo Lớp)</h1>
 
   <div class="view-picker">
-    <label for="selView" style="font-weight:bold;">Chọn lớp để xem tất cả thắc mắc của lớp đó</label>
+    <label for="selView" style="font-weight:bold;">Chọn một lớp, hoặc tất cả các lớp, để xem thắc mắc</label>
     <select id="selView" onchange="showClass(this.value)">
-      <option value="" selected>-- Chọn lớp học --</option>
-        <option value="T2K4">Lớp Lý thuyết-Bài tập - Mã 173929 - Thứ 2 K4</option>
-        <option value="T2K5">Lớp Lý thuyết-Bài tập - Mã 173930 - Thứ 2 K5</option>
-        <option value="T2K6">Lớp Lý thuyết-Bài tập - Mã 173931 - Thứ 2 K6</option>
-        <option value="T3K4">Lớp Lý thuyết-Bài tập - Mã 173539 - Thứ 3 K4</option>
-        <option value="T5K4">Lớp Bài tập - Mã 171840 - Thứ 5 K4</option>
-        <option value="T5K5">Lớp Bài tập - Mã 171854 - Thứ 5 K5</option>
-        <option value="T5K6">Lớp Bài tập - Mã 171853 - Thứ 5 K6</option>
-        <option value="T6K1">Lớp Bài tập - Mã 765592 - Thứ 6 K1</option>
-        <option value="T6K4">Lớp Lý thuyết-Bài tập - Mã 174586 - Thứ 6 K4</option>
-        <option value="T6K5">Lớp Lý thuyết-Bài tập - Mã 174587 - Thứ 6 K5</option>
+      <option value="" data-fixed selected>-- Chọn lớp học --</option>
+      <option value="__all" data-fixed>Tất cả các lớp</option>
     </select>
-
-    <div class="access-bar">
-      <div class="login-hint">Mặc định chỉ hiện Họ tên, Vấn đề và Tuần. Đăng nhập để xem nội dung chi tiết: sinh viên xem được thắc mắc của mình, giảng viên (MSSV: admin) xem được tất cả các lớp.</div>
-      <div class="row" id="loginBox">
-        <input type="text" id="loginId" placeholder="MSSV (giảng viên: admin)" autocomplete="username" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin();}">
-        <input type="password" id="loginPass" placeholder="Mật khẩu" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin();}">
-        <button type="button" class="btn-goto" id="btnLogin" onclick="doLogin()">🔑 Đăng nhập</button>
-      </div>
-      <div class="row" id="loggedBox" style="display:none">
-        <span id="adminState"></span>
-        <button type="button" class="btn-goto" onclick="doLogout()">Đăng xuất</button>
-      </div>
-      <div id="loginMsg" class="login-msg"></div>
+    <div class="list-tools">
+      <label>Sắp xếp
+        <select id="viewSort" onchange="renderLists()">
+          <option value="new" selected>Mới nhất trước</option>
+          <option value="old">Cũ nhất trước</option>
+          <option value="weekAsc">Theo tuần: từ tuần đầu</option>
+          <option value="weekDesc">Theo tuần: từ tuần cuối</option>
+        </select>
+      </label>
+      <label>Tuần <select id="viewWeek" onchange="renderLists()"></select></label>
     </div>
   </div>
+  <!-- ================= QUẢN LÝ LỚP (CHỈ ADMIN) ================= -->
+  <div class="chapter-box admin-box" id="adminPanel" style="display:none">
+    <h2>Quản lý lớp và tuần (Admin)</h2>
+    <div id="cfgNotice" class="cfg-notice"></div>
+    <form id="addClassForm" class="add-class">
+      <label>Loại lớp
+        <select id="newKind"><option>Lý thuyết-Bài tập</option><option>Bài tập</option><option>Lý thuyết</option><option>Thí nghiệm</option></select>
+      </label>
+      <label>Mã lớp <input type="text" id="newCode" placeholder="VD: 174999" pattern="[A-Za-z0-9]{1,20}" title="Chỉ gồm chữ không dấu và số" required></label>
+      <label>Thứ
+        <select id="newDay"><option value="T2">Thứ 2</option><option value="T3">Thứ 3</option><option value="T4">Thứ 4</option><option value="T5">Thứ 5</option><option value="T6">Thứ 6</option><option value="T7">Thứ 7</option><option value="CN">Chủ nhật</option></select>
+      </label>
+      <label>Kíp <input type="number" id="newSlot" min="1" max="12" value="1" required></label>
+      <button type="submit" class="btn-submit">+ Thêm lớp</button>
+    </form>
+    <div id="cfgMsg" class="cfg-msg" role="status"></div>
+    <div id="adminClassList"></div>
+
+    <h2 style="margin-top:28px">Các tuần học (dùng chung cho tất cả các lớp)</h2>
+    <div id="weekNotice" class="cfg-notice"></div>
+    <form id="weekForm" class="add-class">
+      <label>Tuần số <input type="number" id="weekNo" min="1" max="60" required></label>
+      <label>Từ ngày <input type="date" id="weekFrom" required></label>
+      <label>Đến ngày <input type="date" id="weekTo" required></label>
+      <label>Ghi chú <input type="text" id="weekNote" maxlength="40" placeholder="VD: Thi (không bắt buộc)"></label>
+      <button type="submit" class="btn-submit" id="btnWeek">+ Thêm tuần</button>
+      <button type="button" class="btn-goto" id="btnWeekCancel" style="display:none">Huỷ sửa</button>
+    </form>
+    <div id="weekMsg" class="cfg-msg" role="status"></div>
+    <div id="adminWeekList"></div>
+  </div>
+
   <div id="viewHint" class="view-hint">Hãy chọn lớp ở trên để xem các thắc mắc của lớp.</div>
 
-  <!-- ================= DANH SÁCH CÁC LỚP ================= -->
-  <div class="chapter-box class-box" id="box-T2K4"><h2>Lớp Lý thuyết-Bài tập - 173929 - Thứ 2 K4</h2><div id="list-T2K4" class="comments-list"><i>Đang tải dữ liệu...</i></div></div>
-  <div class="chapter-box class-box" id="box-T2K5"><h2>Lớp Lý thuyết-Bài tập - 173930 - Thứ 2 K5</h2><div id="list-T2K5" class="comments-list"><i>Đang tải dữ liệu...</i></div></div>
-  <div class="chapter-box class-box" id="box-T2K6"><h2>Lớp Lý thuyết-Bài tập - 173931 - Thứ 2 K6</h2><div id="list-T2K6" class="comments-list"><i>Đang tải dữ liệu...</i></div></div>
-  <div class="chapter-box class-box" id="box-T3K4"><h2>Lớp Lý thuyết-Bài tập - 173539 - Thứ 3 K4</h2><div id="list-T3K4" class="comments-list"><i>Đang tải dữ liệu...</i></div></div>
-  <div class="chapter-box class-box" id="box-T5K4"><h2>Lớp Bài tập - 171840 - Thứ 5 K4</h2><div id="list-T5K4" class="comments-list"><i>Đang tải dữ liệu...</i></div></div>
-  <div class="chapter-box class-box" id="box-T5K5"><h2>Lớp Bài tập - 171854 - Thứ 5 K5</h2><div id="list-T5K5" class="comments-list"><i>Đang tải dữ liệu...</i></div></div>
-  <div class="chapter-box class-box" id="box-T5K6"><h2>Lớp Bài tập - 171853 - Thứ 5 K6</h2><div id="list-T5K6" class="comments-list"><i>Đang tải dữ liệu...</i></div></div>
-  <div class="chapter-box class-box" id="box-T6K1"><h2>Lớp Bài tập - 765592 - Thứ 6 K1</h2><div id="list-T6K1" class="comments-list"><i>Đang tải dữ liệu...</i></div></div>
-  <div class="chapter-box class-box" id="box-T6K4"><h2>Lớp Lý thuyết-Bài tập - 174586 - Thứ 6 K4</h2><div id="list-T6K4" class="comments-list"><i>Đang tải dữ liệu...</i></div></div>
-  <div class="chapter-box class-box" id="box-T6K5"><h2>Lớp Lý thuyết-Bài tập - 174587 - Thứ 6 K5</h2><div id="list-T6K5" class="comments-list"><i>Đang tải dữ liệu...</i></div></div>
+  <!-- ================= DANH SÁCH CÁC LỚP (vẽ tự động từ danh sách lớp) ================= -->
+  <div id="classBoxes"></div>
 
 </div>
 
@@ -251,7 +293,64 @@
   const AUTH_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxsVA8vFd5GTeo2uKF0cx6uX8Cw9JbJDoUAOjlR2y0UU-4leE06D3af2RPh-sOiHlQ/exec';
 
   window._reloaders = {};
-  const classIds = ['T2K4', 'T2K5', 'T2K6', 'T3K4', 'T5K4', 'T5K5', 'T5K6', 'T6K1', 'T6K4', 'T6K5'];
+  // Script lưu danh sách lớp (file CauHinhLop.gs). Dán URL .../exec sau khi triển khai vào đây.
+  // Để trống = chế độ xem thử: thay đổi chỉ lưu trên trình duyệt đang dùng.
+  const CONFIG_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby1TkpwWR-cJV4HL3nlHJ3QNb32SB72_AkIhL56D6FhO4MH7GcohctFyfy-1LxTAbkJjA/exec';
+
+  // Các chức năng có thể thêm cho lớp. "topic" là tên ghi trong [Vấn đề: ...]
+  const FEATURES = [
+    { id: 'diemdanh', topic: 'Điểm danh', label: 'Thắc mắc về điểm danh' },
+    { id: 'chuyencan', topic: 'Điểm chuyên cần', label: 'Thắc mắc điểm chuyên cần' },
+    { id: 'nghihoc', topic: 'Xin nghỉ học', label: 'Xin nghỉ học' },
+    { id: 'tichcuc', topic: 'Điểm tích cực', label: 'Điểm tích cực' }
+  ];
+
+  // Danh sách ban đầu, dùng khi admin chưa lưu thay đổi nào
+  const DEFAULT_CLASSES = [
+    { id: 'T2K4', label: 'Lớp Lý thuyết-Bài tập - Mã 173929 - Thứ 2 K4', features: ['diemdanh', 'tichcuc'] },
+    { id: 'T2K5', label: 'Lớp Lý thuyết-Bài tập - Mã 173930 - Thứ 2 K5', features: ['diemdanh', 'tichcuc'] },
+    { id: 'T2K6', label: 'Lớp Lý thuyết-Bài tập - Mã 173931 - Thứ 2 K6', features: ['diemdanh', 'tichcuc'] },
+    { id: 'T3K4', label: 'Lớp Lý thuyết-Bài tập - Mã 173539 - Thứ 3 K4', features: ['diemdanh', 'tichcuc'] },
+    { id: 'T5K4', label: 'Lớp Bài tập - Mã 171840 - Thứ 5 K4', features: ['diemdanh', 'tichcuc'] },
+    { id: 'T5K5', label: 'Lớp Bài tập - Mã 171854 - Thứ 5 K5', features: ['diemdanh', 'tichcuc'] },
+    { id: 'T5K6', label: 'Lớp Bài tập - Mã 171853 - Thứ 5 K6', features: ['diemdanh', 'tichcuc'] },
+    { id: 'T6K1', label: 'Lớp Bài tập - Mã 765592 - Thứ 6 K1', features: ['diemdanh', 'tichcuc'] },
+    { id: 'T6K4', label: 'Lớp Lý thuyết-Bài tập - Mã 174586 - Thứ 6 K4', features: ['diemdanh', 'tichcuc'] },
+    { id: 'T6K5', label: 'Lớp Lý thuyết-Bài tập - Mã 174587 - Thứ 6 K5', features: ['diemdanh', 'tichcuc'] }
+  ];
+  let classes = DEFAULT_CLASSES;
+
+  // 19 tuần ban đầu (Tuần 1 bắt đầu 7/9/2026), dùng khi admin chưa sửa danh sách tuần
+  const DEFAULT_WEEKS = Array.from({ length: 19 }, (_, i) => ({
+    no: i + 1, from: addDays('2026-09-07', i * 7), to: addDays('2026-09-07', i * 7 + 6), note: i === 8 ? 'Thi' : ''
+  }));
+  let weeks = DEFAULT_WEEKS;
+
+  function addDays(iso, n) {
+    const d = new Date(iso + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  // Tên tuần sinh viên thấy và được ghi vào thắc mắc, VD: Tuần 1 (1/1-8/1)
+  function weekName(w) {
+    const dm = iso => { const [, m, d] = iso.split('-').map(Number); return `${d}/${m}`; };
+    return `Tuần ${w.no} (${dm(w.from)}-${dm(w.to)})`;
+  }
+  function applyWeeks(list) {
+    weeks = list;
+    ['selWeek', 'leaveWeek'].forEach(selId => {
+      const sel = document.getElementById(selId);
+      const old = sel.value;
+      while (sel.options.length > 1) sel.remove(1);
+      sel.options[0].text = list.length ? '-- Chọn tuần --' : '-- Giảng viên chưa thêm tuần nào --';
+      list.forEach(w => sel.add(new Option(weekName(w) + (w.note ? ' / ' + w.note : ''), weekName(w))));
+      sel.value = list.some(w => weekName(w) === old) ? old : '';
+    });
+    refreshWeekFilters();
+    updateSummary();
+    renderLists();
+  }
+  let classIds = [];
 
   // ====== PHÂN QUYỀN XEM NỘI DUNG CHI TIẾT ======
   // - Mặc định: chỉ thấy Họ tên + Vấn đề + Tuần + Trạng thái
@@ -268,10 +367,11 @@
     const clean = text.replace(/\n?\[#TD:[a-z0-9]+\]/, '').trim();
     const tm = clean.match(/\[Vấn đề:\s*([^\]]+)\]/);
     const wm = clean.match(/\[(Tuần[^\]]+)\]/);
+    const dm = clean.match(/\[Ngày nghỉ:\s*([^\]]+)\]/);
     return {
       clean: clean,
       topic: tm ? tm[1].trim() : '',
-      week: wm ? wm[1].trim() : ''
+      week: wm ? wm[1].trim() : (dm ? 'Nghỉ ngày ' + dm[1].trim() : '')
     };
   }
 
@@ -287,12 +387,21 @@
 
   // ====== DỮ LIỆU TỔNG HỢP & HIỂN THỊ THEO LỚP ======
   const classLabels = {};
-  document.querySelectorAll('#selView option[value]').forEach(o => { if (o.value) classLabels[o.value] = o.textContent.trim(); });
   const classStats = {};  // chapter -> { total, unresolved: [...] }
   const classData = {};   // chapter -> commentsByParent
 
   function escapeHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  // 2026-12-23T14:03:31.000Z -> 21:03 23/12/2026 (giờ Việt Nam); dạng khác thì giữ nguyên
+  function formatTime(t) {
+    const d = /^\d{4}-\d{2}-\d{2}T.*(Z|[+-]\d{2}:?\d{2})$/.test(String(t)) ? new Date(t) : null;
+    if (!d || isNaN(d)) return t;
+    const p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(d).forEach(x => { p[x.type] = x.value; });
+    return `${p.hour}:${p.minute} ${p.day}/${p.month}/${p.year}`;
   }
 
   function tagsHtml(topic, week) {
@@ -317,32 +426,114 @@
                                    : '<i style="color:#38a169;">🎉 Hiện không có thắc mắc nào chưa giải quyết.</i>';
       return;
     }
-    box.innerHTML = unresolved.map(u => `
+    const sort = document.getElementById('sumSort').value;
+    const cls = document.getElementById('sumClass').value;
+    const week = document.getElementById('sumWeek').value;
+    const list = unresolved.filter(u => (!cls || u.chapter === cls) && matchWeek(u.week, week));
+    const byClass = (a, b) => classIds.indexOf(a.chapter) - classIds.indexOf(b.chapter);
+    const byWeek = (a, b) => weekNoOf(a.week) - weekNoOf(b.week);
+    const byNew = (a, b) => timeOf(b) - timeOf(a);
+    const orders = { class: [byClass, byWeek, byNew], week: [byWeek, byClass, byNew], new: [byNew] }[sort];
+    list.sort((a, b) => { for (const f of orders) { const d = f(a, b); if (d) return d; } return 0; });
+
+    let lastGroup = null;
+    box.innerHTML = list.map(u => {
+      const group = sort === 'class' ? (classLabels[u.chapter] || u.chapter) : sort === 'week' ? weekLabel(weekNoOf(u.week)) : '';
+      const title = group && group !== lastGroup ? `<div class="group-title">${escapeHtml(group)}</div>` : '';
+      lastGroup = group;
+      return `${title}
       <div class="unresolved-item">
         <div>
-          <div class="u-class">${escapeHtml(classLabels[u.chapter] || u.chapter)}</div>
+          ${sort === 'class' ? '' : `<div class="u-class">${escapeHtml(classLabels[u.chapter] || u.chapter)}</div>`}
           <div><span class="u-name">${escapeHtml(u.name)}</span></div>
           <div class="u-tags">${tagsHtml(u.topic, u.week)}</div>
         </div>
         <button type="button" class="btn-goto" onclick="gotoComment('${u.chapter}', '${u.safeId}')">Xem ▸</button>
-      </div>`).join('');
+      </div>`;
+    }).join('') || '<i style="color:#777;">Không có thắc mắc nào phù hợp với lựa chọn.</i>';
+  }
+
+  // ====== SẮP XẾP & LỌC THEO TUẦN ======
+  const NO_WEEK = 999; // thắc mắc không gắn tuần: luôn xếp cuối
+
+  // Số tuần của một thắc mắc. Đơn xin nghỉ cũ ghi ngày thì quy về tuần chứa ngày đó.
+  function weekNoOf(text) {
+    let m = String(text || '').match(/^Tuần\s*(\d+)/);
+    if (m) return Number(m[1]);
+    m = String(text || '').match(/^Nghỉ ngày (\d{2})\/(\d{2})\/(\d{4})$/);
+    const day = m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+    const w = day && weeks.find(x => x.from <= day && day <= x.to);
+    return w ? w.no : NO_WEEK;
+  }
+  function weekLabel(no) {
+    if (no === NO_WEEK) return 'Không gắn với tuần';
+    const w = weeks.find(x => x.no === no);
+    return w ? weekName(w) : 'Tuần ' + no;
+  }
+  function matchWeek(text, chosen) { return !chosen || weekNoOf(text) === Number(chosen); }
+  function timeOf(c) { return Date.parse(c.time) || 0; }
+
+  // Ô lọc tuần gồm các tuần admin đã thêm và các tuần có trong thắc mắc đã gửi
+  function refreshWeekFilters() {
+    const nos = new Set(weeks.map(w => w.no));
+    classIds.forEach(id => ((classData[id] || {}).root || []).forEach(c => nos.add(weekNoOf(c.p.week))));
+    const list = Array.from(nos).sort((a, b) => a - b);
+    ['sumWeek', 'viewWeek'].forEach(selId => {
+      const sel = document.getElementById(selId);
+      const old = sel.value;
+      sel.innerHTML = '<option value="">Tất cả các tuần</option>' + list.map(n => `<option value="${n}">${escapeHtml(weekLabel(n))}</option>`).join('');
+      sel.value = list.includes(Number(old)) ? old : '';
+    });
+  }
+
+  // Các thắc mắc của một lớp sau khi lọc và sắp xếp. Dữ liệu gốc đã theo thứ tự mới nhất trước.
+  function visibleRoots(chapter) {
+    const list = ((classData[chapter] || {}).root || []).filter(c => matchWeek(c.p.week, document.getElementById('viewWeek').value));
+    const sort = document.getElementById('viewSort').value;
+    if (sort === 'old') list.reverse();
+    if (sort === 'weekAsc') list.sort((a, b) => weekNoOf(a.p.week) - weekNoOf(b.p.week));
+    if (sort === 'weekDesc') {
+      const key = c => { const n = weekNoOf(c.p.week); return n === NO_WEEK ? -1 : n; };
+      list.sort((a, b) => key(b) - key(a));
+    }
+    return list;
+  }
+
+  function renderLists() {
+    classIds.forEach(renderClass);
+    updateBoxes();
+  }
+
+  // Hiện khung lớp đang chọn; khi xem tất cả thì ẩn những lớp không có thắc mắc phù hợp
+  function updateBoxes() {
+    const chosen = document.getElementById('selView').value;
+    let shown = 0;
+    classIds.forEach(id => {
+      const box = document.getElementById('box-' + id);
+      if (!box) return;
+      const on = chosen === id || (chosen === '__all' && (!classData[id] || visibleRoots(id).length > 0));
+      box.classList.toggle('active', on);
+      if (on) shown++;
+    });
+    const hint = document.getElementById('viewHint');
+    hint.style.display = shown ? 'none' : 'block';
+    hint.textContent = chosen ? 'Không có thắc mắc nào phù hợp với lựa chọn.' : 'Hãy chọn lớp ở trên để xem các thắc mắc.';
   }
 
   function showClass(chapter) {
-    document.querySelectorAll('.class-box').forEach(b => b.classList.remove('active'));
-    const hint = document.getElementById('viewHint');
-    if (chapter && document.getElementById('box-' + chapter)) {
-      document.getElementById('box-' + chapter).classList.add('active');
-      hint.style.display = 'none';
-    } else {
-      hint.style.display = 'block';
-    }
     document.getElementById('selView').value = chapter || '';
+    updateBoxes();
     const f = document.getElementById('selClass');
-    if (chapter && f.value !== chapter) f.value = chapter;
+    if (chapter && chapter !== '__all' && f.value !== chapter) f.value = chapter;
+    updateTypeOptions();
   }
 
   function gotoComment(chapter, safeId) {
+    // Bỏ lọc tuần nếu bộ lọc đang ẩn thắc mắc cần xem
+    if (!visibleRoots(chapter).some(c => c.safeId === safeId)) {
+      document.getElementById('viewWeek').value = '';
+      renderLists();
+    }
     showClass(chapter);
     const details = document.getElementById(`details-${chapter}-${safeId}`);
     if (details && !details.classList.contains('active')) toggleDetails(details.id);
@@ -362,7 +553,333 @@
       document.getElementById('selWeek').required = false;
       document.getElementById('linkProof').required = false;
     }
+    const leave = type === 'Xin nghỉ học';
+    document.getElementById('leaveFields').style.display = leave ? 'flex' : 'none';
+    document.getElementById('leaveWeek').required = leave;
+    document.getElementById('stuDetail').placeholder = leave ? 'Lý do xin nghỉ học...' : 'Trình bày chi tiết vấn đề của em...';
   }
+
+  // Bước 2 chỉ hiện các chức năng admin đã thêm cho lớp đang chọn
+  function updateTypeOptions() {
+    const sel = document.getElementById('selType');
+    const cls = classes.find(c => c.id === document.getElementById('selClass').value);
+    const list = cls ? FEATURES.filter(f => cls.features.includes(f.id)) : [];
+    const old = sel.value;
+    sel.innerHTML = `<option value="" disabled selected>${cls ? '-- Chọn loại thắc mắc --' : '-- Hãy chọn lớp trước --'}</option>` +
+      list.map((f, i) => `<option value="${escapeHtml(f.topic)}">${i + 1}. ${escapeHtml(f.label)}</option>`).join('');
+    if (list.some(f => f.topic === old)) sel.value = old;
+    document.getElementById('noFeature').style.display = cls && !list.length ? 'block' : 'none';
+    toggleAttendanceFields();
+  }
+
+  // ====== DANH SÁCH LỚP ======
+  // Vẽ lại các ô chọn lớp và khung lớp, giữ nguyên lớp đang chọn và dữ liệu đã tải
+  function applyClasses(list) {
+    classes = list;
+    classIds = list.map(c => c.id);
+    Object.keys(classLabels).forEach(k => delete classLabels[k]);
+    list.forEach(c => { classLabels[c.id] = c.label; });
+
+    ['selClass', 'selView', 'sumClass'].forEach(selId => {
+      const sel = document.getElementById(selId);
+      const old = sel.value;
+      sel.querySelectorAll('option:not([data-fixed])').forEach(o => o.remove());
+      list.forEach(c => sel.add(new Option(c.label, c.id)));
+      sel.value = classIds.includes(old) || old === '__all' ? old : '';
+    });
+
+    const wrap = document.getElementById('classBoxes');
+    Array.from(wrap.children).forEach(b => {
+      const id = b.id.slice(4);
+      if (!classIds.includes(id)) { b.remove(); delete classStats[id]; delete classData[id]; delete window._reloaders[id]; }
+    });
+    list.forEach(c => {
+      let box = document.getElementById('box-' + c.id);
+      const isNew = !box;
+      if (isNew) {
+        box = document.createElement('div');
+        box.className = 'chapter-box class-box';
+        box.id = 'box-' + c.id;
+        box.innerHTML = `<h2></h2><div id="list-${c.id}" class="comments-list"><i>Đang tải dữ liệu...</i></div>`;
+      }
+      box.querySelector('h2').textContent = c.label;
+      wrap.appendChild(box);
+      if (isNew) setupClassSection(c.id);
+    });
+    refreshWeekFilters();
+    updateSummary();
+    showClass(document.getElementById('selView').value);
+  }
+
+  // ====== QUẢN LÝ LỚP (ADMIN) ======
+  const PREVIEW_KEY = 'thacmac_classes_preview';
+  let configRev = 0;
+  let configReady = !CONFIG_SCRIPT_URL;
+  let configToken = '';
+  let configBusy = false;
+  const PREVIEW_WEEKS_KEY = 'thacmac_weeks_preview';
+  let weeksSupported = !CONFIG_SCRIPT_URL; // false khi script đang chạy là bản cũ, chưa lưu được tuần
+  let editingWeek = 0, deletingWeek = 0, clearingWeeks = false;
+  let editingId = '', deletingId = '', newId = '';
+
+  // Thông báo hiện ở phần vừa thao tác: lớp (cfgMsg) hoặc tuần (weekMsg)
+  function setCfgMsg(text, isError, target) {
+    ['cfgMsg', 'weekMsg'].forEach(id => { document.getElementById(id).textContent = ''; });
+    const el = document.getElementById(target || 'cfgMsg');
+    el.textContent = text || '';
+    el.classList.toggle('error', !!isError);
+  }
+
+  function postConfig(body) {
+    return fetch(CONFIG_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    }).then(res => res.json());
+  }
+
+  function loadConfig() {
+    if (!CONFIG_SCRIPT_URL) {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(PREVIEW_KEY)); } catch (e) {}
+      applyClasses(Array.isArray(saved) ? saved : DEFAULT_CLASSES);
+      saved = null;
+      try { saved = JSON.parse(localStorage.getItem(PREVIEW_WEEKS_KEY)); } catch (e) {}
+      applyWeeks(Array.isArray(saved) ? saved : DEFAULT_WEEKS);
+      return;
+    }
+    fetch(CONFIG_SCRIPT_URL + '?t=' + Date.now())
+      .then(res => res.json())
+      .then(res => {
+        if (!res || !res.success) throw new Error('config');
+        configRev = res.rev;
+        configReady = true;
+        weeksSupported = 'weeks' in res;
+        applyClasses(res.classes || DEFAULT_CLASSES);
+        applyWeeks(res.weeks || DEFAULT_WEEKS);
+      })
+      .catch(() => {
+        // Không tải được: vẫn hiện danh sách ban đầu, nhưng khoá phần quản lý để không ghi đè dữ liệu
+        applyClasses(DEFAULT_CLASSES);
+        applyWeeks(DEFAULT_WEEKS);
+        setCfgMsg('Không tải được danh sách lớp đã lưu nên tạm khoá chỉnh sửa. Hãy tải lại trang.', true);
+      })
+      .finally(renderAdminPanel);
+  }
+
+  // Lấy phiên quản lý ngay lúc admin đăng nhập; không lưu mật khẩu
+  function loginConfig(id, pw) {
+    if (!CONFIG_SCRIPT_URL) return;
+    postConfig({ action: 'login', studentId: id, password: pw })
+      .then(res => {
+        if (!res.success) { setCfgMsg(res.message, true); return; }
+        if (!isAdmin) return;
+        configToken = res.token;
+        saveSession();
+        renderAdminPanel();
+      })
+      .catch(() => setCfgMsg('Không kết nối được máy chủ quản lý lớp. Hãy đăng nhập lại.', true));
+  }
+
+  // Chỉ cập nhật giao diện sau khi máy chủ đã lưu xong
+  function saveClasses(next, okText) { return saveConfig(next, null, okText, 'cfgMsg'); }
+  function saveWeeks(next, okText) {
+    return saveConfig(classes, next.slice().sort((a, b) => a.no - b.no), okText, 'weekMsg');
+  }
+
+  // nextWeeks = null: không đổi danh sách tuần
+  function saveConfig(next, nextWeeks, okText, target) {
+    if (!isAdmin || configBusy || !configReady) return Promise.resolve(false);
+    if (!CONFIG_SCRIPT_URL) {
+      try { localStorage.setItem(PREVIEW_KEY, JSON.stringify(next)); if (nextWeeks) localStorage.setItem(PREVIEW_WEEKS_KEY, JSON.stringify(nextWeeks)); }
+      catch (e) { setCfgMsg('Trình duyệt không cho lưu dữ liệu.', true, target); return Promise.resolve(false); }
+      applyClasses(next);
+      if (nextWeeks) applyWeeks(nextWeeks);
+      setCfgMsg(okText, false, target);
+      return Promise.resolve(true);
+    }
+    configBusy = true;
+    setCfgMsg('Đang lưu...', false, target);
+    renderAdminPanel();
+    return postConfig(Object.assign({ action: 'save', token: configToken, rev: configRev, classes: next }, nextWeeks ? { weeks: nextWeeks } : {}))
+      .then(res => {
+        if (res.classes) { configRev = res.rev; applyClasses(res.classes); if (res.weeks) applyWeeks(res.weeks); }
+        if (res.code === 'AUTH') { configToken = ''; saveSession(); }
+        setCfgMsg(res.success ? okText : (res.message || 'Không lưu được.'), !res.success, target);
+        return !!res.success;
+      })
+      .catch(() => { setCfgMsg('Lỗi kết nối, chưa chắc đã lưu. Hãy tải lại trang để kiểm tra.', true, target); return false; })
+      .finally(() => { configBusy = false; renderAdminPanel(); });
+  }
+
+  function renderAdminPanel() {
+    document.getElementById('adminPanel').style.display = isAdmin ? 'block' : 'none';
+    if (!isAdmin) { document.getElementById('adminClassList').innerHTML = ''; return; }
+
+    const notice = document.getElementById('cfgNotice');
+    let note = '';
+    if (!CONFIG_SCRIPT_URL) note = 'Chế độ xem thử: thay đổi chỉ lưu trên trình duyệt này, sinh viên chưa thấy. Để áp dụng cho mọi người, hãy triển khai CauHinhLop.gs và dán URL vào CONFIG_SCRIPT_URL.';
+    else if (configReady && !configToken) note = 'Chưa có phiên quản lý lớp. Nếu thông báo này không tự mất, hãy đăng xuất rồi đăng nhập lại để chỉnh sửa.';
+    notice.textContent = note;
+    notice.style.display = note ? 'block' : 'none';
+
+    const off = (configBusy || !configReady || (CONFIG_SCRIPT_URL && !configToken)) ? 'disabled' : '';
+    document.querySelector('#addClassForm button').disabled = !!off;
+    document.getElementById('adminClassList').innerHTML = classes.map(c => {
+      const on = FEATURES.filter(f => c.features.includes(f.id));
+      const rest = FEATURES.filter(f => !c.features.includes(f.id));
+      let head;
+      if (editingId === c.id) {
+        head = `<input type="text" class="grow" id="editLabel" aria-label="Tên lớp" maxlength="150" value="${escapeHtml(c.label)}">
+          <button type="button" class="btn-goto" data-act="saveLabel" ${off}>Lưu</button>
+          <button type="button" class="btn-goto" data-act="cancel">Huỷ</button>`;
+      } else if (deletingId === c.id) {
+        head = `<span class="grow">Xoá "${escapeHtml(c.label)}" khỏi trang? Thắc mắc đã gửi vẫn còn trên máy chủ.</span>
+          <button type="button" class="btn-goto btn-danger" data-act="confirmDelete" ${off}>Xoá lớp</button>
+          <button type="button" class="btn-goto" data-act="cancel">Huỷ</button>`;
+      } else {
+        head = `<span class="grow">${escapeHtml(c.label)}</span>
+          <button type="button" class="btn-goto" data-act="edit" ${off}>Sửa tên</button>
+          <button type="button" class="btn-goto btn-danger" data-act="delete" ${off}>Xoá</button>`;
+      }
+      return `<div class="admin-class ${newId === c.id ? 'is-new' : ''}" data-id="${c.id}">
+        <div class="admin-row">${head}</div>
+        <div class="feature-row"><span>Chức năng:</span>
+          ${on.map(f => `<span class="feature-on">${escapeHtml(f.label)}<button type="button" data-act="removeFeature" data-f="${f.id}" aria-label="Bỏ ${escapeHtml(f.label)}" title="Bỏ chức năng" ${off}>✕</button></span>`).join('') || '<i>chưa có</i>'}
+        </div>
+        ${rest.length ? `<div class="feature-row"><span>Thêm chức năng:</span>
+          ${rest.map(f => `<button type="button" class="feature-add" data-act="addFeature" data-f="${f.id}" ${off}>+ ${escapeHtml(f.label)}</button>`).join('')}
+        </div>` : ''}
+      </div>`;
+    }).join('') || '<i>Chưa có lớp nào.</i>';
+    renderWeekPanel(off);
+  }
+
+  function renderWeekPanel(off) {
+    const notice = document.getElementById('weekNotice');
+    const old = configReady && !weeksSupported;
+    notice.textContent = old ? 'Script đang chạy là bản cũ nên chưa lưu được tuần. Hãy cập nhật CauHinhLop.gs mới và triển khai phiên bản mới, rồi tải lại trang.' : '';
+    notice.style.display = old ? 'block' : 'none';
+    if (old) off = 'disabled';
+
+    document.getElementById('btnWeek').disabled = !!off;
+    document.getElementById('btnWeek').textContent = editingWeek ? 'Lưu tuần' : '+ Thêm tuần';
+    document.getElementById('btnWeekCancel').style.display = editingWeek ? '' : 'none';
+    const rows = weeks.map(w => {
+      const name = escapeHtml(weekName(w) + (w.note ? ' / ' + w.note : ''));
+      return `<div class="week-row" data-no="${Number(w.no)}">` + (deletingWeek === w.no
+        ? `<span class="grow">Xoá ${name}?</span>
+           <button type="button" class="btn-goto btn-danger" data-act="confirmDelete" ${off}>Xoá tuần</button>
+           <button type="button" class="btn-goto" data-act="cancel">Huỷ</button>`
+        : `<span class="grow">${name}</span>
+           <button type="button" class="btn-goto" data-act="edit" ${off}>Sửa</button>
+           <button type="button" class="btn-goto btn-danger" data-act="delete" ${off}>Xoá</button>`) + '</div>';
+    }).join('') || '<i>Chưa có tuần nào.</i>';
+    const clear = !weeks.length ? '' : clearingWeeks
+      ? `<span class="grow">Xoá tất cả ${weeks.length} tuần để nhập học kỳ mới? Thắc mắc đã gửi không bị ảnh hưởng.</span>
+         <button type="button" class="btn-goto btn-danger" data-act="confirmClear" ${off}>Xoá tất cả</button>
+         <button type="button" class="btn-goto" data-act="cancel">Huỷ</button>`
+      : `<button type="button" class="btn-goto btn-danger" data-act="clear" ${off}>Xoá tất cả các tuần</button>`;
+    document.getElementById('adminWeekList').innerHTML = rows + `<div class="week-row" style="border:none">${clear}</div>`;
+  }
+
+  function fillWeekForm(w) {
+    document.getElementById('weekNo').value = w ? w.no : '';
+    document.getElementById('weekFrom').value = w ? w.from : '';
+    document.getElementById('weekTo').value = w ? w.to : '';
+    document.getElementById('weekNote').value = w ? w.note : '';
+  }
+  function resetWeekState() { editingWeek = deletingWeek = 0; clearingWeeks = false; }
+
+  document.getElementById('btnWeekCancel').addEventListener('click', () => { resetWeekState(); fillWeekForm(null); renderAdminPanel(); });
+
+  document.getElementById('adminWeekList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const row = btn.closest('[data-no]');
+    const no = row ? Number(row.dataset.no) : 0;
+    const w = weeks.find(x => x.no === no);
+    const act = btn.dataset.act;
+    const wasEditing = editingWeek;
+    if (act === 'confirmDelete' || act === 'confirmClear') {
+      const all = act === 'confirmClear';
+      saveWeeks(all ? [] : weeks.filter(x => x.no !== no), all ? 'Đã xoá tất cả các tuần.' : `Đã xoá ${weekName(w)}.`)
+        .then(ok => { if (ok) { if (wasEditing) fillWeekForm(null); resetWeekState(); renderAdminPanel(); } });
+      return;
+    }
+    resetWeekState();
+    if (act === 'edit') { editingWeek = no; fillWeekForm(w); }
+    else if (wasEditing) fillWeekForm(null);
+    if (act === 'delete') deletingWeek = no;
+    if (act === 'clear') clearingWeeks = true;
+    renderAdminPanel();
+    if (act === 'edit') document.getElementById('weekFrom').focus();
+  });
+
+  document.getElementById('weekForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const w = {
+      no: Number(document.getElementById('weekNo').value),
+      from: document.getElementById('weekFrom').value,
+      to: document.getElementById('weekTo').value,
+      note: document.getElementById('weekNote').value.trim()
+    };
+    if (w.to < w.from) { setCfgMsg('"Đến ngày" phải sau "Từ ngày".', true, 'weekMsg'); return; }
+    const was = editingWeek;
+    if (w.no !== was && weeks.some(x => x.no === w.no)) { setCfgMsg(`Tuần ${w.no} đã có. Hãy bấm Sửa ở tuần đó.`, true, 'weekMsg'); return; }
+    saveWeeks(weeks.filter(x => x.no !== was).concat(w), `${was ? 'Đã sửa' : 'Đã thêm'} ${weekName(w)}.`).then(ok => {
+      if (!ok) return;
+      resetWeekState();
+      // Thêm xong thì điền sẵn tuần kế tiếp để nhập nhanh
+      const next = { no: w.no + 1, from: addDays(w.to, 1), to: addDays(w.to, 7), note: '' };
+      fillWeekForm(was || next.no > 60 || weeks.some(x => x.no === next.no) ? null : next);
+      renderAdminPanel();
+    });
+  });
+
+  document.getElementById('adminClassList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = btn.closest('.admin-class').dataset.id;
+    const cls = classes.find(c => c.id === id);
+    const act = btn.dataset.act, fid = btn.dataset.f;
+    const change = patch => classes.map(c => c.id === id ? { ...c, ...patch } : c);
+    const done = () => { editingId = deletingId = ''; renderAdminPanel(); };
+
+    if (act === 'edit') { editingId = id; deletingId = ''; renderAdminPanel(); document.getElementById('editLabel').focus(); }
+    else if (act === 'delete') { deletingId = id; editingId = ''; renderAdminPanel(); }
+    else if (act === 'cancel') done();
+    else if (act === 'saveLabel') {
+      const label = document.getElementById('editLabel').value.trim();
+      if (!label) { setCfgMsg('Tên lớp không được để trống.', true); return; }
+      saveClasses(change({ label }), 'Đã sửa tên lớp.').then(ok => { if (ok) done(); });
+    }
+    else if (act === 'confirmDelete') saveClasses(classes.filter(c => c.id !== id), `Đã xoá ${cls.label}.`).then(ok => { if (ok) done(); });
+    else {
+      const name = FEATURES.find(f => f.id === fid).label;
+      const add = act === 'addFeature';
+      const features = add ? cls.features.concat(fid) : cls.features.filter(f => f !== fid);
+      saveClasses(change({ features }), `${add ? 'Đã thêm' : 'Đã bỏ'} "${name}" ${add ? 'cho' : 'khỏi'} ${cls.label}.`).then(ok => { if (ok) done(); });
+    }
+  });
+
+  document.getElementById('addClassForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const code = document.getElementById('newCode').value.trim();
+    const day = document.getElementById('newDay');
+    const slot = Number(document.getElementById('newSlot').value);
+    // Mã nội bộ có kèm mã lớp để lớp học kỳ mới không dính thắc mắc của lớp cũ cùng thứ, cùng kíp
+    const id = `${day.value}K${slot}_${code}`;
+    const label = `Lớp ${document.getElementById('newKind').value} - Mã ${code} - ${day.selectedOptions[0].text} K${slot}`;
+    const tail = `- Mã ${code} - ${day.selectedOptions[0].text} K${slot}`;
+    if (classes.some(c => c.id === id || c.label.endsWith(tail))) { setCfgMsg('Lớp này đã có trong danh sách.', true); return; }
+    saveClasses([{ id, label, features: [] }].concat(classes), `Đã thêm ${label}. Bây giờ hãy thêm chức năng cho lớp.`).then(ok => {
+      if (!ok) return;
+      newId = id;
+      document.getElementById('newCode').value = '';
+      renderAdminPanel();
+    });
+  });
 
   // Escape HTML rồi mới biến link thành nút bấm (tránh chèn mã độc)
   function makeLinksClickable(text) {
@@ -392,9 +909,10 @@
     const logged = !!me;
     document.getElementById('loginBox').style.display = logged ? 'none' : 'flex';
     document.getElementById('loggedBox').style.display = logged ? 'flex' : 'none';
+    document.getElementById('studentForm').style.display = logged ? 'flex' : 'none';
     if (logged) {
       document.getElementById('adminState').innerText = isAdmin
-        ? '✅ Giảng viên: xem được nội dung chi tiết của tất cả các lớp'
+        ? '✅ Giảng viên: xem được nội dung chi tiết của tất cả các lớp, quản lý lớp ở khung bên dưới'
         : `✅ ${me.name || me.id} (${me.id}): xem được nội dung các thắc mắc do bạn gửi`;
     }
   }
@@ -417,14 +935,14 @@
   }
 
   function saveSession() {
-    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ me, isAdmin, authToken })); } catch (e) {}
+    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ me, isAdmin, authToken, configToken })); } catch (e) {}
   }
   function restoreSession() {
     try {
       const raw = sessionStorage.getItem(SESSION_KEY);
       if (!raw) return;
       const d = JSON.parse(raw);
-      if (d && d.me && d.me.id) { me = d.me; isAdmin = !!d.isAdmin; authToken = d.authToken || ''; }
+      if (d && d.me && d.me.id) { me = d.me; isAdmin = !!d.isAdmin; authToken = d.authToken || ''; configToken = d.configToken || ''; }
     } catch (e) {}
   }
 
@@ -450,6 +968,7 @@
           isAdmin = !!res.isAdmin;
           authToken = res.token || '';
           saveSession();
+          if (isAdmin) loginConfig(id, pw);
           document.getElementById('loginPass').value = '';
           renderAll();
           applyFormIdentity();
@@ -462,12 +981,18 @@
   }
 
   function doLogout() {
-    me = null; isAdmin = false; authToken = '';
+    me = null; isAdmin = false; authToken = ''; configToken = '';
+    editingId = deletingId = newId = '';
+    resetWeekState();
+    fillWeekForm(null);
+    setCfgMsg('');
     try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
     document.getElementById('loginId').value = '';
     document.getElementById('loginPass').value = '';
+    document.getElementById('studentForm').reset(); // không để lại nội dung đang soạn cho người dùng sau
     renderAll();
     applyFormIdentity();
+    updateTypeOptions();
   }
 
   function markResolved(chapter, parentId) {
@@ -532,7 +1057,7 @@
     const listId = `list-${chapter}`;
 
     function renderCommentsTree(parentId, level) {
-      const children = commentsByParent[parentId];
+      const children = level === 0 ? visibleRoots(chapter) : commentsByParent[parentId];
       if (!children || children.length === 0) return '';
 
       let html = '';
@@ -569,7 +1094,7 @@
           if (can) {
             details = `
               <div class="comment-details" id="${safeToggleId}">
-                <div style="font-size: 0.85em; color: #888; margin-top: 5px;">Thời gian gửi: ${escapeHtml(c.time)}</div>
+                <div style="font-size: 0.85em; color: #888; margin-top: 5px;">Thời gian gửi: ${escapeHtml(formatTime(c.time))}</div>
                 <div style="margin-top: 8px; white-space: pre-wrap; line-height: 1.5; color: #333;">${makeLinksClickable(p.clean)}</div>
 
                 ${isAdmin ? `
@@ -597,7 +1122,7 @@
           html += `
             <div class="comment-node comment-level-${level}" style="margin-bottom: 12px;">
               <strong style="color: #2b6cb0;">${escapeHtml(c.name)}</strong>
-              <span style="font-size: 0.8em; color: #888; margin-left: 10px;">${escapeHtml(c.time)}</span>
+              <span style="font-size: 0.8em; color: #888; margin-left: 10px;">${escapeHtml(formatTime(c.time))}</span>
               <div style="margin-top: 5px; white-space: pre-wrap; line-height: 1.5; color: #333;">${makeLinksClickable(c.comment)}</div>
               <div class="comment-children">
                 ${renderCommentsTree(c.id, level + 1)}
@@ -610,13 +1135,15 @@
 
     // Giữ trạng thái đang mở/đóng khi vẽ lại
     const openIds = Array.from(document.querySelectorAll(`#${listId} .comment-details.active`)).map(d => d.id);
-    document.getElementById(listId).innerHTML = renderCommentsTree("root", 0) || '<i style="color:#777;">Chưa có thắc mắc nào.</i>';
+    document.getElementById(listId).innerHTML = renderCommentsTree("root", 0) ||
+      `<i style="color:#777;">${(commentsByParent.root || []).length ? 'Không có thắc mắc nào trong tuần đã chọn.' : 'Chưa có thắc mắc nào.'}</i>`;
     openIds.forEach(id => { if (document.getElementById(id)) toggleDetails(id); });
   }
 
   function renderAll() {
     classIds.forEach(renderClass);
     updateAccessUI();
+    renderAdminPanel();
   }
 
   function setupClassSection(chapter) {
@@ -626,6 +1153,7 @@
       fetch(fetchUrl)
         .then(res => res.json())
         .then(data => {
+          if (!classIds.includes(chapter)) return; // lớp vừa bị xoá
           const commentsByParent = {};
 
           data.forEach(c => {
@@ -647,12 +1175,15 @@
             total: rootList.length,
             unresolved: rootList
               .filter(c => !(commentsByParent[c.id] || []).some(ch => String(ch.comment).includes("[ĐÃ GIẢI QUYẾT]")))
-              .map(c => ({ id: c.id, safeId: c.safeId, name: c.name, topic: c.p.topic, week: c.p.week }))
+              .map(c => ({ id: c.id, safeId: c.safeId, name: c.name, topic: c.p.topic, week: c.p.week, time: c.time }))
           };
+          refreshWeekFilters();
           updateSummary();
           renderClass(chapter);
+          updateBoxes();
         })
         .catch(() => {
+          if (!classIds.includes(chapter)) return;
           document.getElementById(`list-${chapter}`).innerHTML = '<i style="color:red;">Đang chờ phản hồi từ máy chủ...</i>';
           if (!classStats[chapter]) { classStats[chapter] = { total: 0, unresolved: [] }; updateSummary(); }
         });
@@ -663,12 +1194,15 @@
   }
 
   restoreSession();
-  classIds.forEach(setupClassSection);
   updateAccessUI();
+  renderAdminPanel();
+  loadConfig();
+  renderAdminPanel();
   applyFormIdentity();
 
   document.getElementById('studentForm').addEventListener('submit', function(e) {
     e.preventDefault();
+    if (!me) { document.getElementById('loginMsg').innerText = 'Bạn cần đăng nhập để gửi thắc mắc.'; return; }
 
     const chapter = document.getElementById('selClass').value;
     const type = document.getElementById('selType').value;
@@ -681,6 +1215,11 @@
       const week = document.getElementById('selWeek').value;
       const link = document.getElementById('linkProof').value;
       finalComment += `[${week}]\n🔗 Link minh chứng: ${link}\n`;
+    }
+    if (type === 'Xin nghỉ học') {
+      const link = document.getElementById('leaveProof').value;
+      finalComment += `[${document.getElementById('leaveWeek').value}]\n`;
+      if (link) finalComment += `🔗 Link minh chứng: ${link}\n`;
     }
     finalComment += `\nChi tiết: ${detail}`;
 
@@ -697,7 +1236,7 @@
 
     fetch(scriptURL, { method: 'POST', body: formData, mode: 'no-cors' })
       .then(() => {
-        alert(me && !isAdmin ? "Gửi thắc mắc thành công! Bạn có thể theo dõi nội dung ở danh sách bên dưới." : "Gửi thắc mắc thành công! Hãy đăng nhập để theo dõi nội dung thắc mắc của bạn.");
+        alert("Gửi thắc mắc thành công! Bạn có thể theo dõi nội dung ở danh sách bên dưới.");
         this.reset();
         applyFormIdentity();
         showClass(chapter);
