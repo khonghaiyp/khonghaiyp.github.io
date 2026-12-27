@@ -127,6 +127,46 @@
     .reply-form-container.active { display: block; }
     
     @media (max-width: 600px) { .selection-grid { grid-template-columns: 1fr; } }
+
+    /* ===== QUẢN LÝ MÔN VÀ CHƯƠNG (ADMIN) ===== */
+    #adminPanel { margin-top: 20px; border: 1px solid #bae6fd; border-radius: 8px; background: #f8fafc; }
+    #adminPanel summary { padding: 12px 16px; cursor: pointer; font-weight: bold; color: #0055aa; }
+    #adminForm { padding: 4px 16px 16px; }
+    #adminForm fieldset { border: none; min-width: 0; }
+    #adminForm .hint { font-weight: normal; font-size: 14px; color: #475569; }
+    #adminForm textarea { min-height: 100px; margin-bottom: 15px; }
+    .adm-row { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+    #adminForm .adm-row input[type="text"] { margin-bottom: 0; flex: 1; min-width: 0; }
+    .adm-row label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: normal; white-space: nowrap; }
+    .adm-row label input { width: auto; margin: 0; }
+    .adm-row.off input[type="text"] { color: #64748b; background: #e2e8f0; }
+    #adminChapters { margin-bottom: 15px; }
+    #adminMsg { margin-top: 10px; font-weight: bold; color: #047857; }
+    #adminMsg.err { color: #b91c1c; }
+    #adminMsg:empty { display: none; }
+
+    /* ===== KHUNG XEM RỘNG SAU KHI ĐĂNG NHẬP ===== */
+    .container.wide { max-width: 1280px; margin: 20px auto; }
+    .container.wide .selection-grid select { margin-bottom: 0; font-size: 16px; }
+    .container.wide #authCard { padding: 20px 30px; }
+    .container.wide .qa-header { margin: -30px -30px 24px; font-size: 21px; padding: 16px 20px; }
+    .container.wide textarea { font-size: 17px; line-height: 1.6; resize: vertical; margin-bottom: 0; }
+    #txtMainComment { min-height: 120px; }
+    .container.wide .comments-list { padding: 20px 26px; font-size: 17px; }
+    .comment-content { font-size: 18px; line-height: 1.75; color: #1e293b; overflow-wrap: anywhere; }
+    .comment-content mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+    .container.wide .btn-reply { font-size: 15px; }
+    .container.wide .anonymous-check { font-size: 15px; margin-bottom: 0; }
+    @media (max-width: 700px) {
+      body { padding: 8px; }
+      nav a { padding: 12px 14px; }
+      .container.wide { margin: 10px auto; }
+      .container.wide #authCard, .container.wide #qaContentSection { padding: 16px 14px; }
+      .container.wide .qa-header { margin: -16px -14px 16px; font-size: 18px; padding: 12px; }
+      .container.wide .comments-list { padding: 0; border: none; }
+      .comment-content { font-size: 17px; }
+      .comment-children { margin-left: 6px; padding-left: 10px; }
+    }
   </style>
 </head>
 <h1>Lớp thầy Khổng Văn Hải</h1>
@@ -199,12 +239,8 @@
       <div class="selection-grid">
         <div>
           <label>1. Chọn Môn học:</label>
-          <select id="selSubject" onchange="updateChapterList()">
-            <option value="">-- Vui lòng chọn môn --</option>
-            <option value="GT1">Giải tích 1</option>
-            <option value="GT3">Giải tích 3</option>
-            <option value="DS">Đại số</option>
-            <option value="XSTK">Xác suất thống kê</option>
+          <select id="selSubject" onchange="updateChapterList()" disabled>
+            <option value="">Đang tải danh sách môn...</option>
           </select>
         </div>
         <div>
@@ -214,6 +250,27 @@
           </select>
         </div>
       </div>
+
+      <!-- CHỈ ADMIN THẤY PHẦN NÀY -->
+      <details id="adminPanel" style="display: none;">
+        <summary>⚙️ Quản lý môn học và chương</summary>
+        <form id="adminForm" onsubmit="saveAdminForm(event)">
+          <fieldset id="adminFields">
+            <label for="admSubject">Môn cần sửa:</label>
+            <select id="admSubject" onchange="setAdminMsg(''); renderAdminForm()"></select>
+            <label for="admName">Tên môn:</label>
+            <div class="adm-row" style="margin-bottom: 15px;">
+              <input type="text" id="admName" maxlength="200" placeholder="VD: Giải tích 2" required>
+              <label id="admHideWrap"><input type="checkbox" id="admHide"> Ẩn môn</label>
+            </div>
+            <div id="adminChapters"></div>
+            <label for="admNewChapters">Thêm chương <span class="hint">(mỗi dòng một chương)</span>:</label>
+            <textarea id="admNewChapters" placeholder="Chương 1: ...&#10;Chương 2: ..."></textarea>
+            <button type="submit" id="admSave" class="btn btn-success">Lưu</button>
+          </fieldset>
+          <p id="adminMsg" role="status"></p>
+        </form>
+      </details>
     </div>
   </div>
 
@@ -235,40 +292,128 @@
 
 </div>
 
+<!-- ===== ĐĂNG NHẬP CHUNG CHO 4 TRANG (đoạn này giống hệt nhau ở cả 4 file, sửa thì sửa cả 4) ===== -->
 <script>
-  const AUTH_API_URL = 'https://script.google.com/macros/s/AKfycbzpdSioGGyDgIPgXWrON-w02wzWdAR32NaNN0ZDiCoC9Kjo0_cFqr3nxyAkmFQjRVK4/exec';
+  const SSO = (() => {
+    const KEY = 'lop_phien_dang_nhap';
+    const HOURS = 6; // sau số giờ này phải đăng nhập lại (bằng thời hạn phiên quản lý của giảng viên)
+    // Máy chủ tài khoản. Máy chủ đầu trả đủ thông tin cho cả 4 trang; máy chủ sau là dự phòng.
+    const SERVERS = [
+      'https://script.google.com/macros/s/AKfycbxsVA8vFd5GTeo2uKF0cx6uX8Cw9JbJDoUAOjlR2y0UU-4leE06D3af2RPh-sOiHlQ/exec',
+      'https://script.google.com/macros/s/AKfycbzpdSioGGyDgIPgXWrON-w02wzWdAR32NaNN0ZDiCoC9Kjo0_cFqr3nxyAkmFQjRVK4/exec'
+    ];
+    // Script DiemDanh.gs: cấp phiên quản lý lớp cho giảng viên
+    const CONFIG_URL = 'https://script.google.com/macros/s/AKfycbyvNK1EPnHG3Rcyv8psJtJDTp68H8vXtK1c5MIp1lu-ZUBGgJ7Q39Slykom45V0nAfMhA/exec';
+
+    async function post(url, body) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        return await res.json();
+      } catch (e) {
+        console.error('Lỗi máy chủ tài khoản:', e);
+        return { success: false, network: true, message: 'Không kết nối được máy chủ. Vui lòng thử lại.' };
+      }
+    }
+
+    // Phiên còn hạn, hoặc null. Mật khẩu không bao giờ được lưu ở đây.
+    let memory = null; // dùng khi trình duyệt chặn lưu dữ liệu
+    function get() {
+      let s = memory;
+      try { s = JSON.parse(localStorage.getItem(KEY)) || memory; } catch (e) {}
+      return s && s.id && s.exp > Date.now() ? s : null;
+    }
+    function save(s) {
+      memory = null;
+      try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { memory = s; }
+    }
+    function clear() {
+      memory = null;
+      try { localStorage.removeItem(KEY); } catch (e) {}
+    }
+    function update(patch) { const s = get(); if (s) save({ ...s, ...patch }); }
+
+    // Trả về { success, session } hoặc { success: false, message }
+    async function login(id, password) {
+      let first = null;
+      for (let server = 0; server < SERVERS.length; server++) {
+        const r = await post(SERVERS[server], { action: 'login', studentId: id, password });
+        first = first || r;
+        if (!r || !r.success) continue;
+        const text = v => String(v == null ? '' : v).trim();
+        const session = {
+          id, server,
+          name: text(r.studentName), email: text(r.email), className: text(r.className),
+          studentSheetName: text(r.studentSheetName || r.classTabName),
+          isAdmin: r.isAdmin === true, authToken: r.token || '', configToken: '',
+          exp: Date.now() + HOURS * 3600 * 1000
+        };
+        if (session.isAdmin) {
+          const c = await post(CONFIG_URL, { action: 'admin_login', studentId: id, password });
+          if (c && c.success) session.configToken = c.token;
+        }
+        save(session);
+        return { success: true, session };
+      }
+      return { success: false, message: (first && first.message) || 'Sai MSSV hoặc mật khẩu!' };
+    }
+
+    const server = () => SERVERS[(get() || {}).server || 0];
+    const verify = (id, password) => post(server(), { action: 'login', studentId: id, password });
+    const changePassword = (id, newPassword) => post(server(), { action: 'changePassword', studentId: id, newPassword });
+    const resetPassword = id => post(SERVERS[0], { action: 'resetPassword', studentId: id });
+
+    // Gọi lại khi trang khác vừa đăng nhập / đăng xuất, hoặc khi bấm nút Quay lại của trình duyệt
+    function watch(callback) {
+      window.addEventListener('storage', e => { if (e.key === KEY || e.key === null) callback(get()); });
+      window.addEventListener('pageshow', e => { if (e.persisted) callback(get()); });
+    }
+
+    return { get, clear, update, login, verify, changePassword, resetPassword, watch };
+  })();
+</script>
+
+<script>
   const COMMENT_API_URL = 'https://script.google.com/macros/s/AKfycbyQB-oQl5lbB0rMJ-1zNfURqRS8pQRTRGD4_X9L0syEpeCSIFFR6t4iv-iYyq0AImb8gA/exec';
 
   let currentUser = null;
   let currentActiveTopicId = ''; 
 
-  const curriculum = {
-    "GT1": [
+  // Script chung DiemDanh.gs: nơi lưu danh sách môn, chương
+  const CONFIG_URL = 'https://script.google.com/macros/s/AKfycbyvNK1EPnHG3Rcyv8psJtJDTp68H8vXtK1c5MIp1lu-ZUBGgJ7Q39Slykom45V0nAfMhA/exec';
+
+  // Danh sách có sẵn, dùng khi admin chưa lưu lần nào hoặc không tải được danh sách từ máy chủ.
+  // Câu hỏi được lưu theo mã môn + mã chương (VD: GT1_C2), nên không đổi các mã này.
+  let curriculum = [
+    { id: "GT1", name: "Giải tích 1", chapters: [
       { id: "C1", name: "Chương 1: Phép tính vi phân hàm một biến số" },
       { id: "C2", name: "Chương 2: Phép tính tích phân hàm một biến số " },
       { id: "C3", name: "Chương 3: Hàm nhiều biến" }
-    ],
-    "GT3": [
+    ] },
+    { id: "GT3", name: "Giải tích 3", chapters: [
       { id: "C1", name: "Chương 1: Chuỗi số" },
       { id: "C2", name: "Chương 2: Phương trình vi phân" },
       { id: "C3", name: "Chương 3: Phương pháp biến đổi Laplace" }
-    ],
-    "DS": [
+    ] },
+    { id: "DS", name: "Đại số", chapters: [
       { id: "C1", name: "Chương 1: Logic. Tập hợp. Ánh xạ. Số phức" },
       { id: "C2", name: "Chương 2: Ma trận - Định thức- Hệ  phương trình tuyến tính " },
       { id: "C3", name: "Chương 3: Không gian vector" },
       { id: "C4", name: "Chương 4: Ánh xạ tuyến tính" },
       { id: "C5", name: "Chương 5: Dạng song tuyến tính, dạng toàn phương, không gian Euclide, đường và mặt bậc hai" }
-    ],
-    "XSTK": [
+    ] },
+    { id: "XSTK", name: "Xác suất thống kê", chapters: [
       { id: "C1", name: "Chương 1: Sự kiện ngẫu nhiên và phép tính xác suất" },
       { id: "C2", name: "Chương 2: Biến ngẫu nhiên và phân phối xác suất" },
       { id: "C3", name: "Chương 3: Biến ngẫu nhiên nhiều chiều" },
       { id: "C4", name: "Chương 4: Ước lượng tham số" },
       { id: "C5", name: "Chương 5: Kiểm định giả thuyết thống kê" },
       { id: "C6", name: "Chương 6: Quy hoạch thực nghiệm" }
-    ]
-  };
+    ] }
+  ];
 
   async function callApi(targetUrl, payload) {
     try {
@@ -293,24 +438,33 @@
     btn.disabled = true; btn.innerText = 'Đang xử lý...';
     document.getElementById('authError').style.display = 'none';
 
-    const res = await callApi(AUTH_API_URL, { action: 'login', studentId: mssv, password: pwd });
+    const res = await SSO.login(mssv, pwd);
 
     if (res.success) {
-      currentUser = {
-        id: mssv,
-        name: res.studentName || 'Sinh viên',
-        email: res.email || '',
-        className: res.className || res.studentSheetName || ''
-      };
-      updateAuthUI();
+      document.getElementById('txtPassword').value = '';
+      useSession(res.session);
     } else {
       showAuthError(res.message || 'Sai thông tin đăng nhập.');
     }
     btn.disabled = false; btn.innerText = 'Đăng nhập';
   }
 
+  // Vào trang từ phiên đăng nhập chung (đăng nhập tại đây hoặc ở trang khác)
+  function useSession(s) {
+    currentUser = { id: s.id, name: s.name || 'Sinh viên', email: s.email, className: s.className || s.studentSheetName, isAdmin: s.isAdmin === true };
+    setAdminMsg('');
+    renderAdminForm();
+    updateAuthUI();
+  }
+
   function handleLogout() {
+    SSO.clear(); // đăng xuất luôn ở cả 4 trang
+    showLoggedOut();
+  }
+
+  function showLoggedOut() {
     currentUser = null;
+    document.getElementById('txtMainComment').value = ''; // không để lại nội dung đang soạn cho người dùng sau
     document.getElementById('txtMSSV').value = ''; document.getElementById('txtPassword').value = '';
     document.querySelectorAll('.pwd-wrap').forEach(w => { const i = w.querySelector('input'); i.type = 'password'; w.querySelector('.pwd-toggle').innerText = 'Hiện'; });
     document.getElementById('qaContentSection').style.display = 'none';
@@ -321,8 +475,10 @@
 
   function updateAuthUI() {
     const isLogged = currentUser !== null;
+    document.querySelector('.container').classList.toggle('wide', isLogged);
     document.getElementById('loginSection').style.display = isLogged ? 'none' : 'block';
     document.getElementById('userSection').style.display = isLogged ? 'block' : 'none';
+    document.getElementById('adminPanel').style.display = isLogged && currentUser.isAdmin ? 'block' : 'none';
 
     if (isLogged) {
       // Cập nhật tên hiển thị ở thanh thu gọn
@@ -352,7 +508,7 @@
     if (!mssv) { alert("Nhập MSSV trước!"); return; }
     if (!confirm(`Tạo mật khẩu mới cho ${mssv}?`)) return;
     const btn = document.getElementById('btnResetPwd'); btn.disabled = true; btn.innerText = 'Đang gửi...';
-    const res = await callApi(AUTH_API_URL, { action: 'resetPassword', studentId: mssv });
+    const res = await SSO.resetPassword(mssv);
     alert(res.message); btn.disabled = false; btn.innerText = '📧 Gửi mật khẩu mới';
   }
 
@@ -360,7 +516,7 @@
     const n = document.getElementById('txtNewPassword').value; const c = document.getElementById('txtConfirmPassword').value;
     if (!n || !c) { alert('Nhập đủ 2 ô!'); return; }
     if (n !== c) { alert('Mật khẩu không khớp!'); return; }
-    const res = await callApi(AUTH_API_URL, { action: 'changePassword', studentId: currentUser.id, newPassword: n });
+    const res = await SSO.changePassword(currentUser.id, n);
     alert(res.message);
     if(res.success) { document.getElementById('txtNewPassword').value = ''; document.getElementById('txtConfirmPassword').value = ''; toggleChangePwdPanel(); }
   }
@@ -368,7 +524,7 @@
   function updateChapterList() {
     const subj = document.getElementById('selSubject').value;
     const selChap = document.getElementById('selChapter');
-    selChap.innerHTML = '<option value="">-- Chọn chương --</option>';
+    selChap.innerHTML = `<option value="">${subj ? '-- Chọn chương --' : '-- Chọn môn học trước --'}</option>`;
     
     if (!subj) {
       selChap.disabled = true;
@@ -376,11 +532,169 @@
       return;
     }
     
-    selChap.disabled = false;
-    curriculum[subj].forEach(chap => {
+    const chapters = curriculum.find(s => s.id === subj).chapters.filter(c => !c.hidden);
+    selChap.disabled = !chapters.length;
+    if (!chapters.length) selChap.options[0].text = '-- Môn này chưa có chương --';
+    chapters.forEach(chap => {
       selChap.appendChild(new Option(chap.name, chap.id));
     });
     document.getElementById('qaContentSection').style.display = 'none';
+  }
+
+  // ===== Danh sách môn, chương =====
+  let curriculumRev = null; // null: chưa tải được từ máy chủ nên admin chưa sửa được
+  let curriculumNote = 'Đang tải danh sách môn...';
+
+  async function loadCurriculum() {
+    try {
+      const res = await fetch(`${CONFIG_URL}?config=1`, { signal: AbortSignal.timeout(15000) });
+      const data = await res.json();
+      if (data.curriculumRev === undefined) {
+        curriculumNote = 'Script đang chạy là bản cũ nên chưa lưu được môn, chương. Hãy dán DiemDanh.gs mới, triển khai phiên bản mới rồi tải lại trang.';
+      } else {
+        useCurriculum(data);
+        curriculumNote = '';
+      }
+    } catch (err) {
+      console.error('Không tải được danh sách môn:', err);
+      curriculumNote = 'Không tải được danh sách môn từ máy chủ. Hãy tải lại trang để chỉnh sửa.';
+    }
+    renderSubjectList();
+    renderAdminForm();
+  }
+
+  function useCurriculum(data) {
+    if (data.curriculum) curriculum = data.curriculum;
+    curriculumRev = data.curriculumRev;
+  }
+
+  // Vẽ lại ô chọn môn, giữ nguyên môn, chương và nội dung đang xem nếu vẫn còn
+  function renderSubjectList() {
+    const selSubj = document.getElementById('selSubject'), selChap = document.getElementById('selChapter');
+    const subj = selSubj.value, chap = selChap.value;
+    selSubj.innerHTML = '<option value="">-- Vui lòng chọn môn --</option>';
+    curriculum.filter(s => !s.hidden).forEach(s => selSubj.appendChild(new Option(s.name, s.id)));
+    selSubj.disabled = false;
+    selSubj.value = subj;
+    if (selSubj.selectedIndex < 0) selSubj.value = '';
+    updateChapterList();
+    if (!selSubj.value || !chap) return;
+    selChap.value = chap;
+    if (selChap.selectedIndex < 0) { selChap.value = ''; return; }
+    showQATitle();
+  }
+
+  // ===== Admin: thêm, đổi tên, ẩn môn và chương =====
+  let adminBusy = false;
+
+  function setAdminMsg(text, isError) {
+    const p = document.getElementById('adminMsg');
+    p.innerText = text;
+    p.classList.toggle('err', !!isError);
+  }
+
+  // Vẽ lại phần quản lý. selectId: môn cần mở ('' là thêm môn mới), bỏ trống thì giữ môn đang mở
+  function renderAdminForm(selectId) {
+    if (!currentUser || !currentUser.isAdmin) return;
+    const sel = document.getElementById('admSubject');
+    const id = selectId === undefined ? sel.value : selectId;
+    sel.innerHTML = '<option value="">+ Thêm môn mới</option>';
+    curriculum.forEach(s => sel.appendChild(new Option(s.name + (s.hidden ? ' (đang ẩn)' : ''), s.id)));
+    sel.value = id;
+    if (sel.selectedIndex < 0) sel.value = '';
+
+    const subject = curriculum.find(s => s.id === sel.value);
+    document.getElementById('admName').value = subject ? subject.name : '';
+    document.getElementById('admHide').checked = !!(subject && subject.hidden);
+    document.getElementById('admHideWrap').style.display = subject ? '' : 'none';
+    document.getElementById('admNewChapters').value = '';
+    document.getElementById('admSave').innerText = subject ? 'Lưu thay đổi' : 'Thêm môn';
+    document.getElementById('adminChapters').innerHTML = !subject || !subject.chapters.length ? '' :
+      '<label>Các chương hiện có <span class="hint">(ẩn chương thì sinh viên không thấy nữa, câu hỏi cũ vẫn được giữ)</span>:</label>' +
+      subject.chapters.map(c => `
+        <div class="adm-row${c.hidden ? ' off' : ''}" data-id="${escapeCommentHtml(c.id)}">
+          <input type="text" maxlength="200" required aria-label="Tên chương" value="${escapeCommentHtml(c.name)}">
+          <label><input type="checkbox" ${c.hidden ? 'checked' : ''} onchange="this.closest('.adm-row').classList.toggle('off', this.checked)"> Ẩn</label>
+        </div>`).join('');
+
+    const token = (SSO.get() || {}).configToken;
+    const blocked = curriculumNote || (token ? '' : 'Chưa có phiên quản lý. Hãy đăng xuất rồi đăng nhập lại để chỉnh sửa.');
+    document.getElementById('adminFields').disabled = adminBusy || !!blocked;
+    if (blocked) setAdminMsg(blocked, true);
+    else if (document.getElementById('adminMsg').textContent === 'Đang tải danh sách môn...') setAdminMsg('');
+  }
+
+  // Mã môn lấy từ chữ cái đầu của tên: "Giải tích 2" -> GT2; trùng thì thêm số: GT2_2
+  function newSubjectId(name) {
+    const words = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toUpperCase().match(/[A-Z]+|\d+/g) || [];
+    const base = words.map(w => /\d/.test(w) ? w : w[0]).join('').slice(0, 15) || 'MON';
+    let id = base;
+    for (let n = 2; curriculum.some(s => s.id === id); n++) id = `${base}_${n}`;
+    return id;
+  }
+
+  async function saveAdminForm(event) {
+    event.preventDefault();
+    if (adminBusy) return;
+    const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+    const oldId = document.getElementById('admSubject').value;
+    const name = document.getElementById('admName').value.trim();
+    const newText = document.getElementById('admNewChapters').value;
+    const added = newText.split('\n').map(t => t.trim()).filter(Boolean);
+
+    if (!name) { setAdminMsg('Hãy nhập tên môn.', true); return; }
+    if (curriculum.some(s => s.id !== oldId && sameName(s.name, name))) { setAdminMsg(`Đã có môn "${name}".`, true); return; }
+
+    const chapters = [...document.querySelectorAll('#adminChapters .adm-row')].map(row => ({
+      id: row.dataset.id,
+      name: row.querySelector('input[type="text"]').value.trim(),
+      hidden: row.querySelector('input[type="checkbox"]').checked
+    }));
+    // Mã chương mới luôn lớn hơn mọi mã đã có, kể cả chương đang ẩn, để không lẫn với câu hỏi cũ
+    let last = Math.max(0, ...chapters.map(c => Number(c.id.slice(1))));
+    added.forEach(t => chapters.push({ id: `C${++last}`, name: t, hidden: false }));
+
+    if (chapters.some(c => !c.name)) { setAdminMsg('Tên chương không được để trống.', true); return; }
+    if (chapters.some(c => c.name.length > 200)) { setAdminMsg('Tên chương dài quá 200 ký tự.', true); return; }
+    const twice = chapters.find((c, i) => chapters.findIndex(d => sameName(c.name, d.name)) < i);
+    if (twice) { setAdminMsg(`Chương "${twice.name}" bị trùng.`, true); return; }
+
+    const subject = { id: oldId || newSubjectId(name), name, hidden: !!oldId && document.getElementById('admHide').checked, chapters };
+    const next = oldId ? curriculum.map(s => s.id === oldId ? subject : s) : [...curriculum, subject];
+
+    const userId = currentUser.id;
+    adminBusy = true;
+    document.getElementById('adminFields').disabled = true;
+    setAdminMsg('Đang lưu...');
+    const res = await callApi(CONFIG_URL, { action: 'saveCurriculum', token: (SSO.get() || {}).configToken, rev: curriculumRev, curriculum: next });
+    adminBusy = false;
+
+    if (res.success || res.code === 'CONFLICT') {
+      useCurriculum(res);
+      renderSubjectList();
+    }
+    if (!currentUser || currentUser.id !== userId) { renderAdminForm(); return; } // đã đăng xuất trong lúc chờ
+
+    if (res.success) {
+      setAdminMsg(oldId ? `Đã lưu môn "${name}"${added.length ? `, thêm ${added.length} chương` : ''}.` : `Đã thêm môn "${name}" với ${added.length} chương.`);
+      renderAdminForm(subject.id);
+      return;
+    }
+    setAdminMsg(res.message || 'Chưa lưu được, hãy thử lại.', true);
+    if (res.code === 'AUTH') SSO.update({ configToken: '' });
+    if (res.code === 'CONFLICT') {
+      renderAdminForm();
+      if (!oldId) document.getElementById('admName').value = name;
+      document.getElementById('admNewChapters').value = newText;
+    } else {
+      document.getElementById('adminFields').disabled = res.code === 'AUTH'; // giữ nguyên nội dung đang nhập
+    }
+  }
+
+  function showQATitle() {
+    const subj = document.getElementById('selSubject'), chap = document.getElementById('selChapter');
+    document.getElementById('qaTitle').innerText = `${subj.options[subj.selectedIndex].text} - ${chap.options[chap.selectedIndex].text}`;
+    document.getElementById('qaContentSection').style.display = 'block';
   }
 
   function loadQA() {
@@ -390,10 +704,7 @@
     if (!subj.value || !chap.value) return;
 
     currentActiveTopicId = `${subj.value}_${chap.value}`;
-    
-    document.getElementById('qaTitle').innerText = `${subj.options[subj.selectedIndex].text} - ${chap.options[chap.selectedIndex].text}`;
-    document.getElementById('qaContentSection').style.display = 'block';
-    
+    showQATitle();
     fetchComments();
   }
 
@@ -517,6 +828,8 @@
     btn.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
   }
 
+  let commentById = {}; // safeId -> bình luận
+
   function fetchComments() {
     const listDiv = document.getElementById('commentsListContainer');
     listDiv.innerHTML = '<i>Đang tải dữ liệu...</i>';
@@ -525,8 +838,10 @@
       .then(res => res.json())
       .then(data => {
         const commentsByParent = {};
+        commentById = {};
         data.forEach(c => {
           c.safeId = (c.id || c.time).toString().replace(/[^a-zA-Z0-9]/g, '_');
+          commentById[c.safeId] = c;
           const pKey = (c.parentId && c.parentId !== "null" && c.parentId !== "") ? c.parentId : "root";
           if (!commentsByParent[pKey]) commentsByParent[pKey] = [];
           commentsByParent[pKey].push(c);
@@ -540,17 +855,17 @@
           let html = '';
           children.forEach(c => {
             const nameColor = level === 0 ? '#0056b3' : '#2b6cb0';
-            const classInfo = c.className ? ` <span style="font-size:0.8em; color:#888;">[Lớp: ${c.className}]</span>` : '';
+            const classInfo = c.className ? ` <span style="font-size:0.8em; color:#888;">[Lớp: ${escapeCommentHtml(c.className)}]</span>` : '';
             html += `
               <div class="comment-node comment-level-${level}">
-                <strong style="color: ${nameColor};">${c.name}</strong>${classInfo}
-                <span style="font-size: 0.8em; color: #888; margin-left: 10px;">${c.time || ''}</span>
+                <strong style="color: ${nameColor};">${escapeCommentHtml(c.name)}</strong>${classInfo}
+                <span style="font-size: 0.8em; color: #888; margin-left: 10px;">${escapeCommentHtml(c.time)}</span>
                 <div class="comment-content" style="margin-top: 5px; white-space: normal;">${renderCommentContent(c.comment)}</div>
                 
                 <button class="btn-reply" onclick="toggleReplyForm('${c.safeId}')">↩ Phản hồi</button>
 
                 <div class="reply-form-container" id="reply-form-${c.safeId}">
-                  <form class="form-group" onsubmit="submitReply(event, '${c.id || c.time}', '${c.email || ''}', '${c.name || ''}')">
+                  <form class="form-group" onsubmit="submitReply(event, '${c.safeId}')">
                     <textarea class="reply-text" placeholder="Nhập câu trả lời..." rows="2" required style="margin-bottom:8px;"></textarea>
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                       <label class="anonymous-check"><input type="checkbox" class="reply-anon"> Ẩn danh</label>
@@ -601,8 +916,10 @@
     btn.disabled = false; btn.innerText = 'Gửi câu hỏi';
   }
 
-  async function submitReply(event, parentId, parentEmail, parentName) {
+  async function submitReply(event, safeId) {
     event.preventDefault();
+    const parent = commentById[safeId];
+    const parentId = parent.id || parent.time, parentEmail = parent.email, parentName = parent.name;
     const form = event.target;
     const textInput = form.querySelector('.reply-text');
     const isAnon = form.querySelector('.reply-anon').checked;
@@ -627,6 +944,14 @@
     if (res.success || res.status === 'OK') { fetchComments(); } 
     else { alert('Lỗi: ' + res.message); btn.disabled = false; btn.innerText = 'Gửi'; }
   }
+
+  SSO.watch(s => {
+    if ((s ? s.id : '') === (currentUser ? currentUser.id : '')) return;
+    showLoggedOut();
+    if (s) useSession(s);
+  });
+  if (SSO.get()) useSession(SSO.get());
+  loadCurriculum();
 </script>
 
 </body>

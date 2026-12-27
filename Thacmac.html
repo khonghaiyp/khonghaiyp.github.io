@@ -287,15 +287,96 @@
 </div>
 
 <!-- ================= JAVASCRIPT XỬ LÝ ================= -->
+<!-- ===== ĐĂNG NHẬP CHUNG CHO 4 TRANG (đoạn này giống hệt nhau ở cả 4 file, sửa thì sửa cả 4) ===== -->
+<script>
+  const SSO = (() => {
+    const KEY = 'lop_phien_dang_nhap';
+    const HOURS = 6; // sau số giờ này phải đăng nhập lại (bằng thời hạn phiên quản lý của giảng viên)
+    // Máy chủ tài khoản. Máy chủ đầu trả đủ thông tin cho cả 4 trang; máy chủ sau là dự phòng.
+    const SERVERS = [
+      'https://script.google.com/macros/s/AKfycbxsVA8vFd5GTeo2uKF0cx6uX8Cw9JbJDoUAOjlR2y0UU-4leE06D3af2RPh-sOiHlQ/exec',
+      'https://script.google.com/macros/s/AKfycbzpdSioGGyDgIPgXWrON-w02wzWdAR32NaNN0ZDiCoC9Kjo0_cFqr3nxyAkmFQjRVK4/exec'
+    ];
+    // Script DiemDanh.gs: cấp phiên quản lý lớp cho giảng viên
+    const CONFIG_URL = 'https://script.google.com/macros/s/AKfycbyvNK1EPnHG3Rcyv8psJtJDTp68H8vXtK1c5MIp1lu-ZUBGgJ7Q39Slykom45V0nAfMhA/exec';
+
+    async function post(url, body) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        return await res.json();
+      } catch (e) {
+        console.error('Lỗi máy chủ tài khoản:', e);
+        return { success: false, network: true, message: 'Không kết nối được máy chủ. Vui lòng thử lại.' };
+      }
+    }
+
+    // Phiên còn hạn, hoặc null. Mật khẩu không bao giờ được lưu ở đây.
+    let memory = null; // dùng khi trình duyệt chặn lưu dữ liệu
+    function get() {
+      let s = memory;
+      try { s = JSON.parse(localStorage.getItem(KEY)) || memory; } catch (e) {}
+      return s && s.id && s.exp > Date.now() ? s : null;
+    }
+    function save(s) {
+      memory = null;
+      try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { memory = s; }
+    }
+    function clear() {
+      memory = null;
+      try { localStorage.removeItem(KEY); } catch (e) {}
+    }
+    function update(patch) { const s = get(); if (s) save({ ...s, ...patch }); }
+
+    // Trả về { success, session } hoặc { success: false, message }
+    async function login(id, password) {
+      let first = null;
+      for (let server = 0; server < SERVERS.length; server++) {
+        const r = await post(SERVERS[server], { action: 'login', studentId: id, password });
+        first = first || r;
+        if (!r || !r.success) continue;
+        const text = v => String(v == null ? '' : v).trim();
+        const session = {
+          id, server,
+          name: text(r.studentName), email: text(r.email), className: text(r.className),
+          studentSheetName: text(r.studentSheetName || r.classTabName),
+          isAdmin: r.isAdmin === true, authToken: r.token || '', configToken: '',
+          exp: Date.now() + HOURS * 3600 * 1000
+        };
+        if (session.isAdmin) {
+          const c = await post(CONFIG_URL, { action: 'admin_login', studentId: id, password });
+          if (c && c.success) session.configToken = c.token;
+        }
+        save(session);
+        return { success: true, session };
+      }
+      return { success: false, message: (first && first.message) || 'Sai MSSV hoặc mật khẩu!' };
+    }
+
+    const server = () => SERVERS[(get() || {}).server || 0];
+    const verify = (id, password) => post(server(), { action: 'login', studentId: id, password });
+    const changePassword = (id, newPassword) => post(server(), { action: 'changePassword', studentId: id, newPassword });
+    const resetPassword = id => post(SERVERS[0], { action: 'resetPassword', studentId: id });
+
+    // Gọi lại khi trang khác vừa đăng nhập / đăng xuất, hoặc khi bấm nút Quay lại của trình duyệt
+    function watch(callback) {
+      window.addEventListener('storage', e => { if (e.key === KEY || e.key === null) callback(get()); });
+      window.addEventListener('pageshow', e => { if (e.persisted) callback(get()); });
+    }
+
+    return { get, clear, update, login, verify, changePassword, resetPassword, watch };
+  })();
+</script>
+
 <script>
   const scriptURL = 'https://script.google.com/macros/s/AKfycbwSoACMV1Ux8ppJ2KkYAPJtyvvmB3yYnN0A4ErBRWh8rLd95fMcSWgsCd4QsSrbDgNXog/exec';
-  // Script đăng nhập (danh sách sinh viên). Mật khẩu KHÔNG được tải về trình duyệt.
-  const AUTH_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxsVA8vFd5GTeo2uKF0cx6uX8Cw9JbJDoUAOjlR2y0UU-4leE06D3af2RPh-sOiHlQ/exec';
-
   window._reloaders = {};
-  // Script lưu danh sách lớp (file CauHinhLop.gs). Dán URL .../exec sau khi triển khai vào đây.
+  // Script lưu danh sách lớp (file DiemDanh.gs). Dán URL .../exec sau khi triển khai vào đây.
   // Để trống = chế độ xem thử: thay đổi chỉ lưu trên trình duyệt đang dùng.
-  const CONFIG_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby1TkpwWR-cJV4HL3nlHJ3QNb32SB72_AkIhL56D6FhO4MH7GcohctFyfy-1LxTAbkJjA/exec';
+  const CONFIG_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyvNK1EPnHG3Rcyv8psJtJDTp68H8vXtK1c5MIp1lu-ZUBGgJ7Q39Slykom45V0nAfMhA/exec';
 
   // Các chức năng có thể thêm cho lớp. "topic" là tên ghi trong [Vấn đề: ...]
   const FEATURES = [
@@ -356,7 +437,6 @@
   // - Mặc định: chỉ thấy Họ tên + Vấn đề + Tuần + Trạng thái
   // - Sinh viên đăng nhập: xem chi tiết các thắc mắc do chính mình gửi
   // - Giảng viên (admin): xem chi tiết tất cả các lớp, trả lời, đổi trạng thái
-  const SESSION_KEY = 'thacmac_session';
   let isAdmin = false;
   let me = null;      // { id, name, email }
   let authToken = '';
@@ -648,7 +728,7 @@
       applyWeeks(Array.isArray(saved) ? saved : DEFAULT_WEEKS);
       return;
     }
-    fetch(CONFIG_SCRIPT_URL + '?t=' + Date.now())
+    fetch(CONFIG_SCRIPT_URL + '?config=1&t=' + Date.now())
       .then(res => res.json())
       .then(res => {
         if (!res || !res.success) throw new Error('config');
@@ -665,20 +745,6 @@
         setCfgMsg('Không tải được danh sách lớp đã lưu nên tạm khoá chỉnh sửa. Hãy tải lại trang.', true);
       })
       .finally(renderAdminPanel);
-  }
-
-  // Lấy phiên quản lý ngay lúc admin đăng nhập; không lưu mật khẩu
-  function loginConfig(id, pw) {
-    if (!CONFIG_SCRIPT_URL) return;
-    postConfig({ action: 'login', studentId: id, password: pw })
-      .then(res => {
-        if (!res.success) { setCfgMsg(res.message, true); return; }
-        if (!isAdmin) return;
-        configToken = res.token;
-        saveSession();
-        renderAdminPanel();
-      })
-      .catch(() => setCfgMsg('Không kết nối được máy chủ quản lý lớp. Hãy đăng nhập lại.', true));
   }
 
   // Chỉ cập nhật giao diện sau khi máy chủ đã lưu xong
@@ -718,7 +784,7 @@
 
     const notice = document.getElementById('cfgNotice');
     let note = '';
-    if (!CONFIG_SCRIPT_URL) note = 'Chế độ xem thử: thay đổi chỉ lưu trên trình duyệt này, sinh viên chưa thấy. Để áp dụng cho mọi người, hãy triển khai CauHinhLop.gs và dán URL vào CONFIG_SCRIPT_URL.';
+    if (!CONFIG_SCRIPT_URL) note = 'Chế độ xem thử: thay đổi chỉ lưu trên trình duyệt này, sinh viên chưa thấy. Để áp dụng cho mọi người, hãy triển khai DiemDanh.gs và dán URL vào CONFIG_SCRIPT_URL.';
     else if (configReady && !configToken) note = 'Chưa có phiên quản lý lớp. Nếu thông báo này không tự mất, hãy đăng xuất rồi đăng nhập lại để chỉnh sửa.';
     notice.textContent = note;
     notice.style.display = note ? 'block' : 'none';
@@ -758,7 +824,7 @@
   function renderWeekPanel(off) {
     const notice = document.getElementById('weekNotice');
     const old = configReady && !weeksSupported;
-    notice.textContent = old ? 'Script đang chạy là bản cũ nên chưa lưu được tuần. Hãy cập nhật CauHinhLop.gs mới và triển khai phiên bản mới, rồi tải lại trang.' : '';
+    notice.textContent = old ? 'Script đang chạy là bản cũ nên chưa lưu được tuần. Hãy cập nhật DiemDanh.gs mới và triển khai phiên bản mới, rồi tải lại trang.' : '';
     notice.style.display = old ? 'block' : 'none';
     if (old) off = 'disabled';
 
@@ -934,16 +1000,12 @@
     }
   }
 
-  function saveSession() {
-    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ me, isAdmin, authToken, configToken })); } catch (e) {}
-  }
-  function restoreSession() {
-    try {
-      const raw = sessionStorage.getItem(SESSION_KEY);
-      if (!raw) return;
-      const d = JSON.parse(raw);
-      if (d && d.me && d.me.id) { me = d.me; isAdmin = !!d.isAdmin; authToken = d.authToken || ''; configToken = d.configToken || ''; }
-    } catch (e) {}
+  function saveSession() { SSO.update({ configToken }); }
+  function useSession(s) {
+    me = s ? { id: s.id, name: s.name, email: s.email } : null;
+    isAdmin = !!s && s.isAdmin;
+    authToken = s ? s.authToken : '';
+    configToken = s ? s.configToken : '';
   }
 
   function doLogin() {
@@ -956,37 +1018,27 @@
     msg.innerText = '';
     btn.disabled = true; btn.innerText = 'Đang đăng nhập...';
 
-    fetch(AUTH_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'login', studentId: id, password: pw })
-    })
-      .then(res => res.json())
-      .then(res => {
-        if (res && res.success) {
-          me = { id: id, name: String(res.studentName || '').trim(), email: String(res.email || '').trim() };
-          isAdmin = !!res.isAdmin;
-          authToken = res.token || '';
-          saveSession();
-          if (isAdmin) loginConfig(id, pw);
-          document.getElementById('loginPass').value = '';
-          renderAll();
-          applyFormIdentity();
-        } else {
-          msg.innerText = (res && res.message) || 'Đăng nhập không thành công.';
-        }
-      })
-      .catch(() => { msg.innerText = 'Lỗi kết nối máy chủ đăng nhập. Vui lòng thử lại.'; })
-      .finally(() => { btn.disabled = false; btn.innerText = '🔑 Đăng nhập'; });
+    SSO.login(id, pw).then(res => {
+      if (!res.success) { msg.innerText = res.message; return; }
+      useSession(res.session);
+      document.getElementById('loginPass').value = '';
+      renderAll();
+      applyFormIdentity();
+    }).finally(() => { btn.disabled = false; btn.innerText = '🔑 Đăng nhập'; });
   }
 
   function doLogout() {
-    me = null; isAdmin = false; authToken = ''; configToken = '';
+    SSO.clear(); // đăng xuất luôn ở cả 4 trang
+    showSession(null);
+  }
+
+  // Đổi người dùng đang hiện trên trang (null = đã đăng xuất)
+  function showSession(s) {
+    useSession(s);
     editingId = deletingId = newId = '';
     resetWeekState();
     fillWeekForm(null);
     setCfgMsg('');
-    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
     document.getElementById('loginId').value = '';
     document.getElementById('loginPass').value = '';
     document.getElementById('studentForm').reset(); // không để lại nội dung đang soạn cho người dùng sau
@@ -1193,7 +1245,8 @@
     loadComments();
   }
 
-  restoreSession();
+  useSession(SSO.get());
+  SSO.watch(s => { if ((s ? s.id : '') !== (me ? me.id : '')) showSession(s); });
   updateAccessUI();
   renderAdminPanel();
   loadConfig();

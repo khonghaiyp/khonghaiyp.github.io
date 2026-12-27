@@ -119,36 +119,21 @@
     .hint { color: #64748b; font-size: 12.5px; margin: -6px 0 12px; }
     .admin-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
     @media (max-width: 560px) { .admin-row { flex-wrap: wrap; } .admin-grid { grid-template-columns: 1fr; } }
+    #siteNav { background: #0a4aa8; display: flex; justify-content: center; flex-wrap: wrap; margin: -20px -20px 20px; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+    #siteNav a { color: #dbeafe; text-decoration: none; padding: 14px 32px; font-weight: 600; border-bottom: 4px solid transparent; }
+    #siteNav a:hover { background: #0d5bc9; color: #fff; }
+    #siteNav a.active { color: #fff; background: #1e90ff; border-bottom-color: #fff; }
+    @media (max-width: 560px) { #siteNav { margin: -12px -12px 12px; } #siteNav a { padding: 10px 14px; } }
     @media print { body { display: none !important; } }
-    .essay-solution { margin-top: 12px; padding: 12px 14px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; color: #065f46; }
-    .essay-tag { color:#7c3aed; font-size:0.9rem; font-weight:normal; }
-    .essay-note { color:#64748b; font-size:13px; margin:0 0 12px; }
-
-    /* ===== THANH TAB ĐIỀU HƯỚNG (giống trang Thắc mắc) ===== */
-    nav.site-nav { background:#0a4aa8; display:flex; justify-content:center; flex-wrap:wrap; position:sticky; top:0; z-index:900; box-shadow:0 2px 6px rgba(0,0,0,.15); margin:-20px -20px 20px; }
-    nav.site-nav a { color:#dbeafe; text-decoration:none; padding:14px 32px; font-weight:600; border-bottom:4px solid transparent; transition:.2s; user-select:none; }
-    nav.site-nav a:hover { background:#0d5bc9; color:#fff; }
-    nav.site-nav a.active { color:#fff; background:#1e90ff; border-bottom-color:#fff; }
-    #timerDisplay { top:70px !important; }
-    /* Đang làm bài: ẩn thanh tab để tránh thoát nhầm giữa chừng */
-    body.in-quiz nav.site-nav { display:none; }
-    body.in-quiz #timerDisplay { top:20px !important; }
-    @media (max-width: 560px) {
-      nav.site-nav { margin:-12px -12px 16px; }
-      nav.site-nav a { padding:12px 16px; flex:1; text-align:center; font-size:14px; }
-      #timerDisplay { top:58px !important; }
-      body.in-quiz #timerDisplay { top:8px !important; }
-    }
-    @media print { nav.site-nav { display:none !important; } }
   </style>
 </head>
 <body>
 
-<nav class="site-nav">
-  <a href="Diemdanh.html">Điểm danh</a>
-  <a href="Thacmac.html">Thắc mắc</a>
-  <a href="Hoidap.html">Hỏi đáp</a>
-  <a href="Kiemtra.html" class="active">Kiểm tra</a>
+<!-- Thanh chuyển trang, tự ẩn trong lúc làm bài -->
+<nav id="siteNav"><a href="Diemdanh.html">Điểm danh</a>
+     <a href="Thacmac.html">Thắc mắc</a>
+     <a href="Hoidap.html">Hỏi đáp</a>
+     <a href="Kiemtra.html" class="active">Kiểm tra</a>
 </nav>
 
 <div id="timerDisplay">⏳ 00:00</div>
@@ -276,14 +261,14 @@
     <div class="card">
       <h2 class="card-title">📝 Nội dung &amp; cấu hình bài thi (bài đang chọn)</h2>
       <div class="admin-grid">
-        <div><label>Số câu trắc nghiệm / lần thi (câu tự luận luôn được giữ đủ):</label><input type="number" id="aNumQ" min="0" placeholder="0 = lấy tất cả" style="width:100%;padding:12px;border:1px solid #ccd1d9;border-radius:6px;box-sizing:border-box"></div>
+        <div><label>Số câu trắc nghiệm / lần thi:</label><input type="number" id="aNumQ" min="0" placeholder="0 = lấy tất cả" style="width:100%;padding:12px;border:1px solid #ccd1d9;border-radius:6px;box-sizing:border-box"></div>
         <div><label>Thời gian (phút):</label><input type="number" id="aMinutes" min="0" placeholder="VD: 15" style="width:100%;padding:12px;border:1px solid #ccd1d9;border-radius:6px;box-sizing:border-box"></div>
         <div><label>Mật khẩu bài kiểm tra (bắt buộc):</label><input type="text" id="aQuizPwd" placeholder="Giáo viên đặt"></div>
       </div>
       <p class="hint">Nếu số câu nhỏ hơn tổng số câu trong bài, mỗi lần thi hệ thống bốc ngẫu nhiên đúng số câu đó. Thời gian áp dụng cho chế độ Thi.</p>
       <label>Danh sách câu hỏi:</label>
-      <textarea id="aQText" placeholder="\begin{question}&#10;Nội dung câu hỏi (có thể dùng $công thức$)&#10;\Dung{Đáp án đúng}&#10;\Sai{Đáp án sai}&#10;\Sai{Đáp án sai}&#10;\end{question}&#10;&#10;% Câu TỰ LUẬN: không có \Dung / \Sai; \DapAn{} là tùy chọn (hiện khi nộp bài)&#10;\begin{question}&#10;Nội dung câu tự luận (có thể xuống dòng, dùng $công thức$)&#10;\DapAn{Đáp án / lời giải gợi ý}&#10;\end{question}"></textarea>
-      <p class="hint">Mỗi câu nằm trong một khối <b>\begin{question} ... \end{question}</b>: dòng đầu là nội dung câu hỏi, tiếp theo là các đáp án <b>\Dung{...}</b> (đúng) hoặc <b>\Sai{...}</b> (sai). Có thể có nhiều đáp án đúng (câu chọn nhiều đáp án), tối đa 6 đáp án mỗi câu. <b>Câu tự luận</b> (đề cuối kì): chỉ cần viết nội dung câu hỏi trong khối <b>\begin{question} ... \end{question}</b> và <u>không ghi \Dung{} / \Sai{}</u> — câu hiển thị một chiều, sinh viên không phải nhập bài và không chấm điểm. Nếu muốn hiện đáp án khi sinh viên nộp bài, thêm <b>\DapAn{...}</b> vào cuối khối. Có thể trộn câu trắc nghiệm và tự luận trong cùng một bài. Bài đã có sẵn trên Google Sheet sẽ tự hiện lại ở đây để bạn sửa. Để trống ô này nếu chỉ muốn đổi số câu và thời gian.</p>
+      <textarea id="aQText" placeholder="\begin{question}&#10;Nội dung câu hỏi (có thể dùng $công thức$)&#10;\Dung{Đáp án đúng}&#10;\Sai{Đáp án sai}&#10;\Sai{Đáp án sai}&#10;\end{question}&#10;&#10;\begin{question}&#10;..."></textarea>
+      <p class="hint">Mỗi câu nằm trong một khối <b>\begin{question} ... \end{question}</b>: dòng đầu là nội dung câu hỏi, tiếp theo là các đáp án <b>\Dung{...}</b> (đúng) hoặc <b>\Sai{...}</b> (sai). Có thể có nhiều đáp án đúng (câu chọn nhiều đáp án), tối đa 6 đáp án mỗi câu. Bài đã có sẵn trên Google Sheet sẽ tự hiện lại ở đây để bạn sửa. Để trống ô này nếu chỉ muốn đổi số câu và thời gian.</p>
       <p id="aParseInfo" class="hint" style="font-weight:bold"></p>
       <button class="btn btn-primary" id="btnSaveSection" onclick="aSaveSection()">💾 Lưu nội dung &amp; cấu hình bài thi</button>
     </div>
@@ -306,6 +291,90 @@
   </div>
 </div>
 
+<!-- ===== ĐĂNG NHẬP CHUNG CHO 4 TRANG (đoạn này giống hệt nhau ở cả 4 file, sửa thì sửa cả 4) ===== -->
+<script>
+  const SSO = (() => {
+    const KEY = 'lop_phien_dang_nhap';
+    const HOURS = 6; // sau số giờ này phải đăng nhập lại (bằng thời hạn phiên quản lý của giảng viên)
+    // Máy chủ tài khoản. Máy chủ đầu trả đủ thông tin cho cả 4 trang; máy chủ sau là dự phòng.
+    const SERVERS = [
+      'https://script.google.com/macros/s/AKfycbxsVA8vFd5GTeo2uKF0cx6uX8Cw9JbJDoUAOjlR2y0UU-4leE06D3af2RPh-sOiHlQ/exec',
+      'https://script.google.com/macros/s/AKfycbzpdSioGGyDgIPgXWrON-w02wzWdAR32NaNN0ZDiCoC9Kjo0_cFqr3nxyAkmFQjRVK4/exec'
+    ];
+    // Script DiemDanh.gs: cấp phiên quản lý lớp cho giảng viên
+    const CONFIG_URL = 'https://script.google.com/macros/s/AKfycbyvNK1EPnHG3Rcyv8psJtJDTp68H8vXtK1c5MIp1lu-ZUBGgJ7Q39Slykom45V0nAfMhA/exec';
+
+    async function post(url, body) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        return await res.json();
+      } catch (e) {
+        console.error('Lỗi máy chủ tài khoản:', e);
+        return { success: false, network: true, message: 'Không kết nối được máy chủ. Vui lòng thử lại.' };
+      }
+    }
+
+    // Phiên còn hạn, hoặc null. Mật khẩu không bao giờ được lưu ở đây.
+    let memory = null; // dùng khi trình duyệt chặn lưu dữ liệu
+    function get() {
+      let s = memory;
+      try { s = JSON.parse(localStorage.getItem(KEY)) || memory; } catch (e) {}
+      return s && s.id && s.exp > Date.now() ? s : null;
+    }
+    function save(s) {
+      memory = null;
+      try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { memory = s; }
+    }
+    function clear() {
+      memory = null;
+      try { localStorage.removeItem(KEY); } catch (e) {}
+    }
+    function update(patch) { const s = get(); if (s) save({ ...s, ...patch }); }
+
+    // Trả về { success, session } hoặc { success: false, message }
+    async function login(id, password) {
+      let first = null;
+      for (let server = 0; server < SERVERS.length; server++) {
+        const r = await post(SERVERS[server], { action: 'login', studentId: id, password });
+        first = first || r;
+        if (!r || !r.success) continue;
+        const text = v => String(v == null ? '' : v).trim();
+        const session = {
+          id, server,
+          name: text(r.studentName), email: text(r.email), className: text(r.className),
+          studentSheetName: text(r.studentSheetName || r.classTabName),
+          isAdmin: r.isAdmin === true, authToken: r.token || '', configToken: '',
+          exp: Date.now() + HOURS * 3600 * 1000
+        };
+        if (session.isAdmin) {
+          const c = await post(CONFIG_URL, { action: 'admin_login', studentId: id, password });
+          if (c && c.success) session.configToken = c.token;
+        }
+        save(session);
+        return { success: true, session };
+      }
+      return { success: false, message: (first && first.message) || 'Sai MSSV hoặc mật khẩu!' };
+    }
+
+    const server = () => SERVERS[(get() || {}).server || 0];
+    const verify = (id, password) => post(server(), { action: 'login', studentId: id, password });
+    const changePassword = (id, newPassword) => post(server(), { action: 'changePassword', studentId: id, newPassword });
+    const resetPassword = id => post(SERVERS[0], { action: 'resetPassword', studentId: id });
+
+    // Gọi lại khi trang khác vừa đăng nhập / đăng xuất, hoặc khi bấm nút Quay lại của trình duyệt
+    function watch(callback) {
+      window.addEventListener('storage', e => { if (e.key === KEY || e.key === null) callback(get()); });
+      window.addEventListener('pageshow', e => { if (e.persisted) callback(get()); });
+    }
+
+    return { get, clear, update, login, verify, changePassword, resetPassword, watch };
+  })();
+</script>
+
 <script>
   // =========================================================================
   const API_URL = 'https://script.google.com/macros/s/AKfycbxsVA8vFd5GTeo2uKF0cx6uX8Cw9JbJDoUAOjlR2y0UU-4leE06D3af2RPh-sOiHlQ/exec';
@@ -317,20 +386,6 @@
   let countdownInterval;
   let isQuizActive = false;
   const ALPHABET = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-  // Câu tự luận được lưu lên máy chủ kèm 2 đáp án giữ chỗ (để qua bước kiểm tra "2-6 đáp án, có đáp án đúng" của Apps Script)
-  const ESSAY_MARK = '@@TULUAN@@';
-  // Đáp án thật = có nội dung và không phải đáp án giữ chỗ. Không còn đáp án thật nào => câu tự luận.
-  const realOpts = q => (Array.isArray(q.options) ? q.options : []).filter(o => o && String(o.text == null ? '' : o.text).trim() !== '' && !String(o.text).startsWith(ESSAY_MARK));
-  const isEssayQ = q => q.type === 'essay' || realOpts(q).length === 0;
-  const essayForServer = q => q.type === 'essay'
-    ? { text: q.text, type: 'essay', solution: q.solution || '', options: [{ text: ESSAY_MARK, isCorrect: true }, { text: ESSAY_MARK + '|' + (q.solution || ''), isCorrect: false }] }
-    : q;
-  // Lấy đáp án (lời giải) của câu tự luận: từ trường solution hoặc từ đáp án giữ chỗ
-  const solutionOf = q => {
-    if (q.solution) return String(q.solution);
-    const o = (Array.isArray(q.options) ? q.options : []).find(o => o && String(o.text).startsWith(ESSAY_MARK + '|'));
-    return o ? String(o.text).slice(ESSAY_MARK.length + 1) : '';
-  };
 
   // Cấu trúc phân cấp: Môn học -> Chương -> Mục nội dung
   let subjectsData = {
@@ -468,7 +523,7 @@
   // ===================== CATALOG ĐỘNG + QUẢN TRỊ =====================
   const $ = id => document.getElementById(id);
   let sectionConfig = {};        // { mãBài: {numQuestions, minutes, hasPassword} } (không chứa mật khẩu)
-  let adminToken = '', examMinutes = EXAM_TIME_MINUTES;
+  let adminToken = '', adminId = '', examMinutes = EXAM_TIME_MINUTES;
 
   const _updateSections = updateSections;
   updateSections = function () { _updateSections(); showSecInfo(); };
@@ -498,10 +553,11 @@
     updateSubjects();
   }
   updateSubjects();   // hiển thị bản mặc định ngay, rồi thay bằng dữ liệu từ máy chủ
-  loadCatalog();
+  const catalogReady = loadCatalog();
 
   function enterAdmin(token) {
     adminToken = token;
+    adminId = (SSO.get() || {}).id || '';
     $('loginScreen').style.display = 'none';
     $('adminScreen').style.display = 'block';
     $('txtPassword').value = ''; resetPasswordVisibility('txtPassword');
@@ -509,6 +565,7 @@
   }
 
   function adminLogout() {
+    SSO.clear(); // đăng xuất luôn ở cả 4 trang
     adminToken = '';
     $('adminScreen').style.display = 'none';
     $('loginScreen').style.display = 'block';
@@ -608,9 +665,8 @@
     let m, idx = 0;
     while ((m = re.exec(t))) {
       idx++;
-      const body = m[1], opts = [], tok = /\\(Dung|Sai|DapAn)\{/g;
-      let k, qText = null, bad = false, solution = null;
-      const clean = x => x.split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      const body = m[1], opts = [], tok = /\\(Dung|Sai)\{/g;
+      let k, qText = null, bad = false;
       while ((k = tok.exec(body))) {
         if (qText === null) qText = body.slice(0, k.index);
         let depth = 1, j = tok.lastIndex;
@@ -621,15 +677,12 @@
           j++;
         }
         if (depth !== 0) { bad = true; break; }
-        if (k[1] === 'DapAn') solution = clean(body.slice(tok.lastIndex, j - 1));
-        else opts.push({ text: body.slice(tok.lastIndex, j - 1).replace(/\s+/g, ' ').trim(), isCorrect: k[1] === 'Dung' });
+        opts.push({ text: body.slice(tok.lastIndex, j - 1).replace(/\s+/g, ' ').trim(), isCorrect: k[1] === 'Dung' });
         tok.lastIndex = j;
       }
-      qText = (qText === null ? body : qText);
-      const isEssay = !bad && opts.length === 0;      // không có \Dung/\Sai => câu tự luận
-      qText = isEssay ? clean(qText) : qText.replace(/\s+/g, ' ').trim();
-      if (bad || !qText || (solution !== null && !isEssay) || (!isEssay && (opts.length < 2 || opts.length > 6 || !opts.some(o => o.isCorrect)))) errs.push(idx);
-      else out.push(isEssay ? { text: qText, options: [], type: 'essay', solution: solution || '' } : { text: qText, options: opts });
+      qText = (qText === null ? body : qText).replace(/\s+/g, ' ').trim();
+      if (bad || !qText || opts.length < 2 || opts.length > 6 || !opts.some(o => o.isCorrect)) errs.push(idx);
+      else out.push({ text: qText, options: opts });
     }
     if (nBegin !== idx) errs.push('thiếu \\end{question}');
     else if (t.trim() && !nBegin) errs.push('không thấy \\begin{question}');
@@ -640,7 +693,7 @@
     const r = parseQuestions($('aQText').value);
     $('aParseInfo').style.color = r.errs.length ? '#b91c1c' : '#15803d';
     $('aParseInfo').textContent = $('aQText').value.trim()
-      ? `Nhận dạng được ${r.out.length} câu (${r.out.filter(q => q.type !== 'essay').length} trắc nghiệm, ${r.out.filter(q => q.type === 'essay').length} ).` + (r.errs.length ? ` Lỗi ở khối thứ: ${r.errs.join(', ')} (thiếu nội dung, <2 hoặc >6 đáp án, chưa có \\Dung{}, dùng \\DapAn{} trong câu trắc nghiệm (chỉ dành cho câu tự luận), hoặc dấu { } chưa đóng).` : '')
+      ? `Nhận dạng được ${r.out.length} câu.` + (r.errs.length ? ` Lỗi ở khối thứ: ${r.errs.join(', ')} (thiếu nội dung, <2 hoặc >6 đáp án, chưa có \\Dung{}, hoặc dấu { } chưa đóng).` : '')
       : '';
   }
   document.addEventListener('DOMContentLoaded', () => $('aQText').addEventListener('input', aUpdateParseInfo));
@@ -667,14 +720,13 @@
     if (txt.trim() && r.errs.length) return alert('Có câu hỏi chưa hợp lệ (khối thứ ' + r.errs.join(', ') + '). Vui lòng sửa trước khi lưu.');
     if (txt.trim() && !$('aQuizPwd').value.trim()) return alert('Hãy nhập Mật khẩu bài kiểm tra (sinh viên cần mật khẩu này để lấy đề).');
     const numQ = Math.max(0, parseInt($('aNumQ').value, 10) || 0);
-    const nMcq = r.out.filter(q => q.type !== 'essay').length;
-    if (numQ && txt.trim() && numQ > nMcq) return alert(`Số câu trắc nghiệm mỗi lần thi (${numQ}) lớn hơn số câu trắc nghiệm đang có (${nMcq}).`);
+    if (numQ && txt.trim() && numQ > r.out.length) return alert(`Số câu thi (${numQ}) lớn hơn số câu đang có (${r.out.length}).`);
     const btn = $('btnSaveSection');
     btn.disabled = true; btn.textContent = 'Đang lưu...';
     const res = await adminCall({
       action: 'adminSaveSection', tab,
       config: { numQuestions: numQ, minutes: Math.max(0, parseInt($('aMinutes').value, 10) || 0), quizPassword: $('aQuizPwd').value.trim() },
-      questionsText: txt, questions: txt.trim() ? r.out.map(essayForServer) : []
+      questionsText: txt, questions: txt.trim() ? r.out : []
     });
     btn.disabled = false; btn.textContent = '💾 Lưu nội dung & cấu hình bài thi';
     alert(res.success ? '✅ Đã lưu bài: ' + tab : 'Lỗi: ' + (res.message || 'không lưu được.'));
@@ -769,10 +821,7 @@
     message.textContent = 'Đang xử lý yêu cầu...';
 
     try {
-      const result = await callGoogleAPI({
-        action: 'resetPassword',
-        studentId: studentId
-      });
+      const result = await SSO.resetPassword(studentId);
 
       if (result.success) {
         message.style.color = '#15803d';
@@ -808,38 +857,46 @@
     btn.disabled = true;
     err.style.display = 'none';
 
-    const res = await callGoogleAPI({
-      action: 'login', studentId: mssv, password: pwd
-    });
+    const res = await SSO.login(mssv, pwd);
+    if (res.success) {
+      await enterSession(res.session);
+    } else {
+      err.textContent = res.message || 'Đăng nhập không thành công.';
+      err.style.display = 'block';
+    }
 
-    if (res.success && res.isAdmin && res.token) {   // MSSV "admin" + đúng mật khẩu trong danh sách sinh viên
-      enterAdmin(res.token);
-      btn.textContent = 'Đăng nhập'; btn.disabled = false;
+    btn.textContent = 'Đăng nhập';
+    btn.disabled = false;
+  }
+
+  // Vào trang từ phiên đăng nhập chung (đăng nhập tại đây hoặc ở trang khác)
+  async function enterSession(s) {
+    const err = document.getElementById('loginError');
+    if (s.isAdmin && s.authToken) {
+      err.textContent = 'Đang mở trang quản trị...';
+      err.style.display = 'block';
+      await catalogReady; // phải có danh mục từ máy chủ rồi mới cho sửa
+      err.style.display = 'none';
+      if (SSO.get()) enterAdmin(s.authToken);
       return;
     }
 
-    if (res.success && mssv.toLowerCase() === 'admin' && !(res.isAdmin && res.token)) {
+    if (s.id.toLowerCase() === 'admin') {
       err.textContent = 'Đăng nhập admin đúng mật khẩu nhưng máy chủ Google Apps Script CHƯA được cập nhật (không trả về quyền quản trị). Hãy làm đủ 3 sửa trong Code.gs, dán file admin_extension.gs, rồi Deploy > Manage deployments > Edit > New version > Deploy.';
       err.style.display = 'block';
-      btn.textContent = 'Đăng nhập'; btn.disabled = false;
       return;
     }
 
-    if (res.success) {
-      student.id = mssv;
-      student.name = res.studentName || '';
-      student.email = res.email || '';
-      student.className = res.className || '';
-      student.studentSheetName = String(
-        res.studentSheetName || res.classTabName || ''
-      ).trim();
+      student.id = s.id;
+      student.name = s.name;
+      student.email = s.email;
+      student.className = s.className;
+      student.studentSheetName = s.studentSheetName;
 
       if (!student.studentSheetName) {
         err.textContent = 'Đăng nhập thành công nhưng máy chủ chưa trả về tên tab lớp. Thầy/cô cần cập nhật phiên bản GAS mới và đăng nhập lại.';
         err.style.display = 'block';
         student = { id: '', name: '', email: '', className: '', studentSheetName: '', mode: '', tab: '' };
-        btn.textContent = 'Đăng nhập';
-        btn.disabled = false;
         return;
       }
 
@@ -854,16 +911,26 @@
       document.getElementById('dashboardScreen').style.display = 'block';
       document.getElementById('txtPassword').value = '';
       resetPasswordVisibility('txtPassword');
-    } else {
-      err.textContent = res.message || 'Đăng nhập không thành công.';
-      err.style.display = 'block';
-    }
-
-    btn.textContent = 'Đăng nhập';
-    btn.disabled = false;
   }
 
+  // Khớp trang này với phiên chung. Không đụng tới bài đang làm.
+  function syncSession(s) {
+    if (document.getElementById('quizScreen').style.display === 'block') return;
+    if ((s ? s.id : '') === (adminToken ? adminId : student.id)) return;
+    adminToken = ''; adminId = '';
+    document.getElementById('adminScreen').style.display = 'none';
+    showLoggedOut();
+    if (s) enterSession(s);
+  }
+  SSO.watch(syncSession);
+  syncSession(SSO.get());
+
   function logout() {
+    SSO.clear(); // đăng xuất luôn ở cả 4 trang
+    showLoggedOut();
+  }
+
+  function showLoggedOut() {
     student = { id: '', name: '', email: '', className: '', studentSheetName: '', mode: '', tab: '' };
     document.getElementById('txtMSSV').value = '';
     document.getElementById('txtPassword').value = '';
@@ -904,11 +971,7 @@
     button.disabled = true;
     button.textContent = 'Đang cập nhật...';
 
-    const result = await callGoogleAPI({
-      action: 'changePassword',
-      studentId: student.id,
-      newPassword: newPwd
-    });
+    const result = await SSO.changePassword(student.id, newPwd);
 
     if (result.success) {
       alert('Cập nhật mật khẩu thành công!');
@@ -940,6 +1003,7 @@
     if(res.success) {
       document.getElementById('dashboardScreen').style.display = 'none';
       document.getElementById('quizScreen').style.display = 'block';
+      document.getElementById('siteNav').style.display = 'none';
       document.getElementById('resultArea').style.display = 'none';
       document.getElementById('btnBackToDashboard').style.display = 'none';
       
@@ -954,13 +1018,10 @@
         document.getElementById('quizModeDisplay').textContent = "Ôn luyện (Không tính giờ)";
       }
 
-      const allQ = (res.data || []).filter(q => q && String(q.text || '').trim() !== '');   // bỏ dòng trống hoàn toàn
-      let mcqList = allQ.filter(q => !isEssayQ(q)).map(q => ({ ...q, options: realOpts(q) }));
-      const essayList = allQ.filter(isEssayQ).map(q => ({ text: q.text, type: 'essay', options: [], solution: solutionOf(q) }));
-      if (cfg.numQuestions > 0 && cfg.numQuestions < mcqList.length) {   // bốc ngẫu nhiên đúng số câu trắc nghiệm cấu hình
-        mcqList = mcqList.map(q => [Math.random(), q]).sort((a, b) => a[0] - b[0]).slice(0, cfg.numQuestions).map(x => x[1]);
+      quizData = res.data;
+      if (cfg.numQuestions > 0 && cfg.numQuestions < quizData.length) {   // bốc ngẫu nhiên đúng số câu cấu hình
+        quizData = quizData.map(q => [Math.random(), q]).sort((a, b) => a[0] - b[0]).slice(0, cfg.numQuestions).map(x => x[1]);
       }
-      quizData = mcqList.concat(essayList);   // trắc nghiệm trước, tự luận sau (luôn đủ)
       renderQuiz(); isQuizActive = true; 
       if (student.mode === 'exam') startTimer(examMinutes);
     } else {
@@ -978,15 +1039,6 @@
     quizData.forEach((q, qIndex) => {
       let qNum = qIndex < 9 ? '0' + (qIndex + 1) : (qIndex + 1);
       
-      if (q.type === 'essay') {
-        const qHtml = String(q.text).replace(/\n/g, '<br>');
-        html += `<div class="question" data-qid="q${qIndex}">
-                  <p><strong>Câu ${qNum}.</strong> ${qHtml} <span class="essay-tag"> </span></p>
-                  <div class="essay-solution-slot" id="essaySol${qIndex}"></div>
-                </div>`;
-        return;
-      }
-
       let correctCount = q.options.filter(opt => opt.isCorrect).length;
       let isMulti = correctCount > 1;
       let inputType = isMulti ? "checkbox" : "radio";
@@ -1001,13 +1053,8 @@
       html += `</div>`;
     });
 
-    if (quizData.some(q => q.type === 'essay')) {
-      html = `<p class="essay-note">✍️ Đề có phần tự luận để bạn tự làm ra giấy/nháp. Phần này không nộp và không tính điểm.</p>` + html;
-    }
     container.innerHTML = html;
-    const btnSub = document.getElementById('btnSubmitQuiz');
-    btnSub.textContent = quizData.every(q => q.type === 'essay') ? 'Hoàn thành & xem đáp án' : 'Nộp bài & Lưu kết quả';
-    btnSub.style.display = 'block';
+    document.getElementById('btnSubmitQuiz').style.display = 'block';
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
   }
 
@@ -1042,11 +1089,8 @@
     if (countdownInterval) { clearInterval(countdownInterval); document.getElementById('timerDisplay').style.display = 'none'; }
 
     let score = 0; let selectedAnswersList = []; 
-    let mcqTotal = 0;
     
     quizData.forEach((q, qIndex) => {
-      if (q.type === 'essay') return;      // câu tự luận: một chiều, không thu bài, không chấm
-      mcqTotal++;
       let isQuestionCorrect = true; 
       let hasSelected = false;
       let selOpts = []; 
@@ -1067,26 +1111,6 @@
       if (isQuestionCorrect) score++;
       if (selOpts.length > 0) selectedAnswersList.push((qIndex + 1) + selOpts.join(''));
     });
-
-    // Hiện đáp án các câu tự luận (nếu giáo viên có ghi)
-    const revealEssaySolutions = () => {
-      quizData.forEach((q, i) => {
-        const slot = document.getElementById('essaySol' + i);
-        const sol = q.type === 'essay' ? String(q.solution || '').trim() : '';
-        if (slot && sol) slot.innerHTML = `<div class="essay-solution"><strong>✅ Đáp án:</strong><br>${sol.replace(/\n/g, '<br>')}</div>`;
-      });
-      if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
-    };
-
-    if (mcqTotal === 0) {                  // đề chỉ có tự luận: không có gì để lưu điểm
-      revealEssaySolutions();
-      const resDiv0 = document.getElementById('resultArea');
-      resDiv0.style.display = 'block';
-      resDiv0.innerHTML = isAutoSubmit ? '⚠️ Bài đã kết thúc do vi phạm/hết giờ.' : '🎉 Bạn đã hoàn thành phần tự luận (không tính điểm).';
-      btn.style.display = 'none';
-      document.getElementById('btnBackToDashboard').style.display = 'inline-block';
-      return;
-    }
 
     const violationReason = String(violationTag || '').replace(/[()]/g, '').trim();
 
@@ -1113,15 +1137,14 @@
       tabName: student.tab,
       studentId: student.id,
       fullName: resultFullName,
-      scoreText: `${score}/${mcqTotal}`,
+      scoreText: `${score}/${quizData.length}`,
       selectedAnswers: selectedAnswersList.join(' ')
     });
 
     if(res.success) {
       const resDiv = document.getElementById('resultArea');
       resDiv.style.display = 'block';
-      resDiv.innerHTML = `${isAutoSubmit ? "⚠️ BÀI THI BỊ KẾT THÚC DO VI PHẠM/HẾT GIỜ!<br>" : "🎉 Bài làm đã được ghi nhận!<br>"}Bạn trả lời đúng: <strong>${score}/${mcqTotal}</strong> câu${quizData.some(q => q.type === 'essay') ? ' trắc nghiệm' : ''}.`;
-      revealEssaySolutions();
+      resDiv.innerHTML = `${isAutoSubmit ? "⚠️ BÀI THI BỊ KẾT THÚC DO VI PHẠM/HẾT GIỜ!<br>" : "🎉 Bài làm đã được ghi nhận!<br>"}Bạn trả lời đúng: <strong>${score}/${quizData.length}</strong> câu.`;
       resDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
       btn.style.display = 'none'; 
       document.getElementById('btnBackToDashboard').style.display = 'inline-block';
@@ -1135,16 +1158,9 @@
     document.getElementById('quizScreen').style.display = 'none';
     document.getElementById('dashboardScreen').style.display = 'block';
     document.getElementById('questionsArea').innerHTML = '';
+    document.getElementById('siteNav').style.display = '';
+    syncSession(SSO.get());
   }
-</script>
-<script>
-  // Ẩn thanh tab khi đang làm bài kiểm tra, hiện lại khi quay về
-  (function () {
-    var quiz = document.getElementById('quizScreen');
-    function sync() { document.body.classList.toggle('in-quiz', quiz.style.display === 'block'); }
-    new MutationObserver(sync).observe(quiz, { attributes: true, attributeFilter: ['style'] });
-    sync();
-  })();
 </script>
 </body>
 </html>
