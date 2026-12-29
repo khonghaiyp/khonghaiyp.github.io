@@ -1,3 +1,4 @@
+<!-- ThacmacV1.6 -->
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -133,6 +134,32 @@
     input[readonly] { background:#edf2f7 !important; color:#4a5568; }
     .track-notice { display:none; margin-top:15px; padding:12px 15px; background:#f0fff4; border:1px solid #9ae6b4; border-left:4px solid #38a169; border-radius:6px; font-size:14px; }
     .track-code { font-family:Consolas,monospace; font-size:1.2rem; letter-spacing:2px; background:#fff; padding:2px 8px; border-radius:4px; border:1px solid #9ae6b4; user-select:all; }
+    /* ===== CÁC TAB THU GỌN ===== */
+    .container { margin-top:20px; }
+    .tab-panel[hidden], .tab-btn[hidden] { display:none; }
+    .tab-rail { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+    .tab-btn { display:flex; align-items:center; gap:8px; min-height:44px; padding:8px 14px; background:#fff; color:#2c5282; border:1px solid #cbd5e0; border-radius:8px; font:inherit; font-size:14px; font-weight:bold; cursor:pointer; white-space:nowrap; }
+    .tab-btn svg { width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .tab-btn:hover { background:#ebf4ff; }
+    .tab-btn.active { background:#2b6cb0; border-color:#2b6cb0; color:#fff; }
+    .tab-btn:focus-visible, .list-filter summary:focus-visible { outline:3px solid #90cdf4; outline-offset:2px; }
+    /* Máy tính có chuột: thanh tab nép ở mép trái, rê chuột vào mới hiện tên */
+    @media (hover:hover) and (min-width:1040px) {
+      .tab-rail { position:fixed; left:0; top:50%; transform:translateY(-50%); z-index:20; flex-direction:column; flex-wrap:nowrap; gap:4px; margin:0; padding:6px; width:58px; overflow:hidden; background:#fff; border:1px solid #cbd5e0; border-left:none; border-radius:0 12px 12px 0; box-shadow:0 4px 14px rgba(0,0,0,.12); transition:width .18s ease; }
+      .tab-rail:hover, .tab-rail:has(:focus-visible) { width:226px; }
+      .tab-btn { width:100%; padding:8px 11px; gap:14px; border-color:transparent; }
+      .tab-btn span { opacity:0; transition:opacity .15s; }
+      .tab-rail:hover .tab-btn span, .tab-rail:has(:focus-visible) .tab-btn span { opacity:1; }
+    }
+    @media (prefers-reduced-motion:reduce) { .tab-rail, .tab-btn span { transition:none; } }
+    .list-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
+    .list-head h2 { margin:0; }
+    .list-counts { font-size:14px; color:#4a5568; margin-bottom:10px; }
+    .list-counts b { color:#c05621; }
+    .list-filter { margin-bottom:12px; }
+    .list-filter summary { cursor:pointer; width:fit-content; padding:6px 0; font-size:14px; font-weight:bold; color:#2b6cb0; }
+    .list-filter .list-tools { margin-top:8px; }
+    .panel-title { font-size:1.5rem; color:#d9534f; margin-bottom:16px; }
   </style>
 </head>
 <h1>Lớp thầy Khổng Văn Hải</h1>
@@ -147,17 +174,24 @@
 <div class="container">
   
 
-  <!-- ================= FORM ĐIỀN THẮC MẮC DÀNH CHO SINH VIÊN ================= -->
-  <div class="chapter-box box-student">
-    <h2>Gửi Thắc Mắc Mới </h2>
+  <!-- ================= CÁC TAB: mỗi lúc chỉ mở một phần ================= -->
+  <div class="tab-rail" id="tabRail" role="group" aria-label="Các phần của trang">
+    <button type="button" class="tab-btn" data-tab="list" aria-controls="panel-list" onclick="openTab('list')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Danh sách thắc mắc</span></button>
+    <button type="button" class="tab-btn" data-tab="send" aria-controls="panel-send" onclick="openTab('send')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Gửi thắc mắc</span></button>
+    <button type="button" class="tab-btn" data-tab="progress" aria-controls="panel-progress" onclick="openTab('progress')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11v1a10 10 0 1 1-6-9.1M22 4 12 14l-3-3"/></svg><span>Tiến độ giải quyết</span></button>
+    <button type="button" class="tab-btn" data-tab="classes" aria-controls="panel-classes" onclick="openTab('classes')" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Quản lý lớp</span></button>
+    <button type="button" class="tab-btn" data-tab="weeks" aria-controls="panel-weeks" onclick="openTab('weeks')" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18"/></svg><span>Các tuần học</span></button>
+  </div>
 
-    <!-- TỔNG QUAN: tổng số thắc mắc, số chưa giải quyết, liệt kê từng thắc mắc chưa giải quyết -->
-    <div class="summary-box" id="summaryBox">
-      <div class="summary-stats">
-        <div class="stat stat-total">Tổng số thắc mắc đã gửi<b id="statTotal">...</b></div>
-        <div class="stat stat-unresolved">Số thắc mắc chưa giải quyết<b id="statUnresolved">...</b></div>
+  <!-- ================= DANH SÁCH THẮC MẮC CHƯA GIẢI QUYẾT (hiện sẵn khi mở trang) ================= -->
+  <section class="tab-panel" id="panel-list">
+    <div class="chapter-box box-student" id="summaryBox">
+      <div class="list-head">
+        <h2>Danh sách thắc mắc chưa giải quyết</h2>
+        <button type="button" class="btn-submit" onclick="openTab('send')">Gửi thắc mắc</button>
       </div>
-      <div class="unresolved-title">Danh sách thắc mắc chưa giải quyết:</div>
+      <div class="list-counts">Chưa giải quyết: <b id="statUnresolved">...</b> trên tổng số <span id="statTotal">...</span> thắc mắc đã gửi</div>
+      <details class="list-filter"><summary>Lọc và sắp xếp</summary>
       <div class="list-tools">
         <label>Sắp xếp
           <select id="sumSort" onchange="updateSummary()">
@@ -169,8 +203,15 @@
         <label>Lớp <select id="sumClass" onchange="updateSummary()"><option value="" data-fixed>Tất cả các lớp</option></select></label>
         <label>Tuần <select id="sumWeek" onchange="updateSummary()"></select></label>
       </div>
+      </details>
       <div id="unresolvedList"><i style="color:#777;">Đang tải dữ liệu...</i></div>
     </div>
+  </section>
+
+  <!-- ================= FORM ĐIỀN THẮC MẮC DÀNH CHO SINH VIÊN ================= -->
+  <section class="tab-panel" id="panel-send" hidden>
+  <div class="chapter-box box-student">
+    <h2>Gửi thắc mắc mới</h2>
 
     <!-- ĐĂNG NHẬP: chưa đăng nhập thì form gửi thắc mắc bị ẩn -->
     <div class="access-bar">
@@ -225,9 +266,11 @@
       <button type="submit" class="btn-submit">Gửi Thắc Mắc</button>
     </form>
   </div>
+  </section>
 
-  <hr style="margin: 40px 0; border: 1px dashed #ccc;">
-  <h1 style="color: #d9534f; margin-bottom: 30px;">Tiến Độ Giải Quyết (Theo Lớp)</h1>
+  <!-- ================= TIẾN ĐỘ GIẢI QUYẾT THEO LỚP ================= -->
+  <section class="tab-panel" id="panel-progress" hidden>
+  <h2 class="panel-title">Tiến độ giải quyết (theo lớp)</h2>
 
   <div class="view-picker">
     <label for="selView" style="font-weight:bold;">Chọn một lớp, hoặc tất cả các lớp, để xem thắc mắc</label>
@@ -247,9 +290,15 @@
       <label>Tuần <select id="viewWeek" onchange="renderLists()"></select></label>
     </div>
   </div>
+  <div id="viewHint" class="view-hint">Hãy chọn lớp ở trên để xem các thắc mắc của lớp.</div>
+
+  <!-- ================= DANH SÁCH CÁC LỚP (vẽ tự động từ danh sách lớp) ================= -->
+  <div id="classBoxes"></div>
+  </section>
+
   <!-- ================= QUẢN LÝ LỚP (CHỈ ADMIN) ================= -->
-  <div class="chapter-box admin-box" id="adminPanel" style="display:none">
-    <h2>Quản lý lớp và tuần (Admin)</h2>
+  <section class="tab-panel chapter-box admin-box" id="panel-classes" hidden>
+    <h2>Quản lý lớp (Admin)</h2>
     <div id="cfgNotice" class="cfg-notice"></div>
     <form id="addClassForm" class="add-class">
       <label>Loại lớp
@@ -264,8 +313,11 @@
     </form>
     <div id="cfgMsg" class="cfg-msg" role="status"></div>
     <div id="adminClassList"></div>
+  </section>
 
-    <h2 style="margin-top:28px">Các tuần học (dùng chung cho tất cả các lớp)</h2>
+  <!-- ================= CÁC TUẦN HỌC (CHỈ ADMIN) ================= -->
+  <section class="tab-panel chapter-box admin-box" id="panel-weeks" hidden>
+    <h2>Các tuần học (dùng chung cho tất cả các lớp)</h2>
     <div id="weekNotice" class="cfg-notice"></div>
     <form id="weekForm" class="add-class">
       <label>Tuần số <input type="number" id="weekNo" min="1" max="60" required></label>
@@ -277,12 +329,7 @@
     </form>
     <div id="weekMsg" class="cfg-msg" role="status"></div>
     <div id="adminWeekList"></div>
-  </div>
-
-  <div id="viewHint" class="view-hint">Hãy chọn lớp ở trên để xem các thắc mắc của lớp.</div>
-
-  <!-- ================= DANH SÁCH CÁC LỚP (vẽ tự động từ danh sách lớp) ================= -->
-  <div id="classBoxes"></div>
+  </section>
 
 </div>
 
@@ -600,6 +647,20 @@
     hint.textContent = chosen ? 'Không có thắc mắc nào phù hợp với lựa chọn.' : 'Hãy chọn lớp ở trên để xem các thắc mắc.';
   }
 
+  // ====== CÁC TAB ======
+  const ADMIN_TABS = ['classes', 'weeks'];
+  let currentTab = 'list';
+  function openTab(name) {
+    currentTab = ADMIN_TABS.includes(name) && !isAdmin ? 'list' : name;
+    document.querySelectorAll('.tab-panel').forEach(p => { p.hidden = p.id !== 'panel-' + currentTab; });
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      const on = b.dataset.tab === currentTab;
+      b.hidden = ADMIN_TABS.includes(b.dataset.tab) && !isAdmin;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-expanded', on);
+    });
+  }
+
   function showClass(chapter) {
     document.getElementById('selView').value = chapter || '';
     updateBoxes();
@@ -615,6 +676,7 @@
       renderLists();
     }
     showClass(chapter);
+    openTab('progress');
     const details = document.getElementById(`details-${chapter}-${safeId}`);
     if (details && !details.classList.contains('active')) toggleDetails(details.id);
     const target = details || document.getElementById(`sum-${chapter}-${safeId}`) || document.getElementById('box-' + chapter);
@@ -779,7 +841,7 @@
   }
 
   function renderAdminPanel() {
-    document.getElementById('adminPanel').style.display = isAdmin ? 'block' : 'none';
+    openTab(currentTab); // ẩn/hiện hai tab của admin theo quyền
     if (!isAdmin) { document.getElementById('adminClassList').innerHTML = ''; return; }
 
     const notice = document.getElementById('cfgNotice');
@@ -978,7 +1040,7 @@
     document.getElementById('studentForm').style.display = logged ? 'flex' : 'none';
     if (logged) {
       document.getElementById('adminState').innerText = isAdmin
-        ? '✅ Giảng viên: xem được nội dung chi tiết của tất cả các lớp, quản lý lớp ở khung bên dưới'
+        ? '✅ Giảng viên: xem được nội dung chi tiết của tất cả các lớp, quản lý lớp và tuần học ở hai tab riêng'
         : `✅ ${me.name || me.id} (${me.id}): xem được nội dung các thắc mắc do bạn gửi`;
     }
   }
@@ -1289,10 +1351,11 @@
 
     fetch(scriptURL, { method: 'POST', body: formData, mode: 'no-cors' })
       .then(() => {
-        alert("Gửi thắc mắc thành công! Bạn có thể theo dõi nội dung ở danh sách bên dưới.");
+        alert("Gửi thắc mắc thành công! Bạn có thể theo dõi nội dung ở tab Tiến độ giải quyết.");
         this.reset();
         applyFormIdentity();
         showClass(chapter);
+        openTab('progress');
         toggleAttendanceFields();
         submitBtn.innerText = 'Gửi Thắc Mắc';
         submitBtn.disabled = false;
