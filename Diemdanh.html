@@ -34,22 +34,6 @@
             color: #2c3e50;
         }
         
-        /* Màn hình đăng nhập cấu hình hệ thống ban đầu */
-        #config-screen {
-            display: flex; flex-direction: column; align-items: center; justify-content: center; height: 80vh;
-        }
-        #config-screen h2 { margin-bottom: 20px; text-align: center; }
-        #config-screen input {
-            padding: 12px; margin-bottom: 10px; width: 280px;
-            border: 1px solid #ccc; border-radius: 5px; font-size: 16px; text-align: center;
-        }
-        #config-screen button {
-            padding: 12px 30px; background: #0055aa; color: white;
-            border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold;
-        }
-        #config-screen button:hover { background: #0055aa; }
-        #config-error { color: #0055aa; font-weight: bold; display: none; margin-top: 10px; text-align: center; }
-
         /* Màn hình đăng nhập sinh viên */
         #student-login-screen {
             display: none; max-width: 400px; margin: 40px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); border-top: 4px solid #0055aa;
@@ -296,6 +280,20 @@
         .room.flip .room-line { flex-direction: row-reverse; }
         .room.flip .no { order: 1; }
         #class-form { scroll-margin-top: 70px; }
+        .seat.flagged, .box.flagged { background-color: #7d3c98; }
+        .seat.flagged { outline: 3px solid #f1c40f; }
+        #attend-panel { display: none; background: white; padding: 18px; border-radius: 8px; border-left: 5px solid #d35400; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .pw-line { display: flex; align-items: baseline; justify-content: center; gap: 14px; flex-wrap: wrap; text-align: center; margin-bottom: 14px; }
+        #pw-now { font-size: 2.8rem; font-weight: 800; letter-spacing: 6px; color: #d35400; line-height: 1.2; font-variant-numeric: tabular-nums; }
+        .list-scroll { overflow-x: auto; max-height: 420px; overflow-y: auto; }
+        #attend-list { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+        #attend-list th, #attend-list td { padding: 8px 10px; border-bottom: 1px solid #e6ebf1; text-align: left; white-space: nowrap; }
+        #attend-list th { background: #f0f4f8; position: sticky; top: 0; }
+        #attend-list tbody tr { cursor: pointer; }
+        #attend-list tbody tr:hover, #attend-list tbody tr:focus { background: #eef5ff; }
+        #attend-list tr.flagged-row td { background: #f5eef8; color: #7d3c98; font-weight: 600; }
+        .modal .btn-flag { background: #7d3c98; }
+        .modal .btn-flag:hover { background: #6c3483; }
         .room-line { display: flex; gap: 22px; align-items: center; }
         .room .cell { flex: none; width: calc(var(--k) * 45px + (var(--k) - 1) * 6px + 16px); text-align: center; }
         .room .no { flex: none; width: 62px; text-align: center; font-size: 0.8em; font-weight: bold; color: #555; }
@@ -333,7 +331,56 @@
         .btn-main { background: #0055aa; color: white; }
         .btn-sm:disabled { opacity: .5; cursor: not-allowed; }
         @media (max-width: 640px) { .class-bar label, .class-bar select { width: 100%; } }
+    /* ===== CÁC TAB THU GỌN (cùng kiểu với trang Thắc mắc) ===== */
+    .tab-panel[hidden], .tab-btn[hidden] { display: none; }
+    .tab-rail { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; background: #fff; color: #004080; border: 1px solid #cbd5e0; border-radius: 8px; font: inherit; font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .tab-btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tab-btn:hover { background: #ebf4ff; }
+    .tab-btn.active { background: #0055aa; border-color: #0055aa; color: #fff; }
+    .tab-btn:focus-visible { outline: 3px solid #90cdf4; outline-offset: 2px; }
+    /* Máy tính có chuột: thanh tab nép ở mép trái, rê chuột vào mới hiện tên */
+    @media (hover: hover) and (min-width: 1040px) {
+      .tab-rail { position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 20; flex-direction: column; flex-wrap: nowrap; gap: 4px; margin: 0; padding: 6px; width: 58px; box-sizing: border-box; overflow: hidden; background: #fff; border: 1px solid #cbd5e0; border-left: none; border-radius: 0 12px 12px 0; box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: width .18s ease; }
+      .tab-rail:hover, .tab-rail:has(:focus-visible) { width: 262px; }
+      .tab-btn { width: 100%; padding: 8px 11px; gap: 14px; border-color: transparent; }
+      .tab-btn span { opacity: 0; transition: opacity .15s; }
+      .tab-rail:hover .tab-btn span, .tab-rail:has(:focus-visible) .tab-btn span { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) { .tab-rail, .tab-btn span { transition: none; } }
+    .user-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 14px; }
+    .user-bar .btn { width: auto; flex: none; padding: 8px 14px; font-size: 14px; }
+        @media (hover: hover) and (min-width: 1040px) { #main-content { padding-left: 62px; } }
+        #main-content { margin-top: 16px; }
+        .user-bar { background: white; padding: 8px 14px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+        .class-bar { margin-bottom: 12px; padding: 12px 16px; }
+        .status-bar { margin-bottom: 12px; }
+        #pw-box { display: none; }
+        #pw-box .pw-line { margin-bottom: 10px; }
+        .seat-tools { background: white; border-radius: 8px; padding: 4px 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+        .seat-tools summary { cursor: pointer; padding: 8px 0; font-weight: 600; color: #0055aa; }
+        .seat-tools .legend { margin-bottom: 12px; }
+        .seat-tools > p { text-align: center; margin-bottom: 12px; }
     </style>
+
+  <!-- Ứng dụng trên điện thoại (giống nhau ở cả 4 trang) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="theme-color" content="#0a4aa8">
+  <style>
+    #btnInstall { display:block; margin:12px auto; min-height:44px; padding:10px 20px; background:#0a4aa8; color:#fff; border:none; border-radius:8px; font:inherit; font-weight:bold; cursor:pointer; }
+    #btnInstall[hidden], nav[style*="none"] + #btnInstall { display:none; }
+    @media (max-width:640px) {
+      body nav, body #siteNav { flex-wrap:nowrap; }
+      body header { padding:10px 12px; }
+      body h1 { font-size:1.25rem; margin:6px 0; }
+      body .tab-rail { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px; }
+      body .tab-btn { padding:6px 10px; font-size:13px; line-height:1.25; text-align:left; white-space:normal; }
+      body .user-bar .btn-sm, body .user-bar .btn { flex:none; }
+      body nav a, body #siteNav a { flex:1; padding:12px 2px; text-align:center; font-size:14px; white-space:nowrap; }
+    }
+  </style>
 </head>
 <header>
 <h1>Lớp thầy Khổng Văn Hải</h1>
@@ -344,14 +391,6 @@
      <a href="Kiemtra.html">Kiểm tra</a>
 </nav>
 <body>
-
-    <!-- Màn hình 1: Nhập mật khẩu mở hệ thống (Mật khẩu cấu hình giáo viên cấp) -->
-    <div id="config-screen">
-        <h2>🔒 NHẬP MẬT KHẨU LỚP ĐIỂM DANH</h2>
-        <input type="password" id="config-pass-input" placeholder="Nhập mật khẩu phòng..." onkeypress="handleConfigKeyPress(event)">
-        <button id="config-login-btn" onclick="checkConfigPassword()">Xác nhận</button>
-        <p id="config-error" style="color: #e74c3c; font-weight: bold; display: none; margin-top: 10px; text-align: center;"></p>
-    </div>
 
     <!-- Màn hình 2: Đăng nhập Sinh Viên (MSSV + Mật khẩu cá nhân) -->
     <div id="student-login-screen">
@@ -373,10 +412,100 @@
 
     <!-- Màn hình 3: Nội dung Sơ đồ & Bảng điều khiển sinh viên -->
     <div id="main-content">
-        <h1>SƠ ĐỒ ĐIỂM DANH LỚP THẦY KHỔNG VĂN HẢI</h1> 
-        <p style="text-align: center;"><strong>Các dãy được đánh số từ trong ra ngoài (nhìn từ bục giảng xuống)</strong></p>
+        <!-- Các tab: mỗi lúc chỉ mở một phần -->
+        <div class="tab-rail" role="group" aria-label="Các phần của trang">
+            <button type="button" class="tab-btn" data-tab="seats" aria-controls="panel-seats" onclick="openTab('seats')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Sơ đồ điểm danh</span></button>
+            <button type="button" class="tab-btn" data-tab="list" aria-controls="panel-list" onclick="openTab('list')" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Danh sách điểm danh</span></button>
+            <button type="button" class="tab-btn" data-tab="manage" aria-controls="panel-manage" onclick="openTab('manage')" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Quản lý lớp</span></button>
+            <button type="button" class="tab-btn" data-tab="account" aria-controls="panel-account" onclick="openTab('account')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></svg><span>Thông tin, mật khẩu</span></button>
+        </div>
+        <div class="user-bar"><span>👤 <strong id="bar-name"></strong></span><button type="button" class="btn-sm btn-danger" onclick="logout()">🚪 Đăng xuất</button></div>
 
-        <!-- Bảng điều khiển thông tin sinh viên & tính năng đổi mật khẩu / đăng xuất -->
+        <!-- Dùng chung cho Sơ đồ và Danh sách -->
+        <div id="class-area">
+        <div class="class-bar">
+            <label><span id="class-label">Chọn lớp để điểm danh</span><select id="class-select" onchange="selectClass(this.value)"></select></label>
+            <button type="button" class="btn-sm btn-outline" id="btn-flip" onclick="toggleFlip()">⬆ Nhìn từ cuối lớp lên bảng</button>
+            <div id="class-desc"></div>
+        </div>
+            <!-- Mật khẩu lớp: chỉ giảng viên thấy -->
+            <div id="pw-box">
+            <div class="pw-line">
+                <span>Mật khẩu điểm danh lớp <strong id="pw-class"></strong>:</span>
+                <span id="pw-now"></span>
+                <span>đổi sau <strong id="pw-left"></strong></span>
+            </div>
+            </div>
+        <div id="status" class="status-bar">Đang kết nối dữ liệu...</div>
+        <div class="loading" id="loading">Đang đồng bộ dữ liệu lớp học...</div>
+        </div>
+
+        <section class="tab-panel" id="panel-seats">
+            <details class="seat-tools"><summary>🔍 Tìm chỗ ngồi, chú thích màu ghế</summary>
+            <p>Các dãy được đánh số từ trong ra ngoài (nhìn từ bục giảng xuống)</p>
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Nhập MSSV hoặc Họ Tên..." onkeypress="handleSearchKeyPress(event)">
+            <button onclick="searchSeat()">🔍 Tìm vị trí chỗ ngồi</button>
+        </div>
+        <div class="legend">
+            <div class="legend-item"><div class="box teacher"></div> Bàn giáo viên</div>
+            <div class="legend-item"><div class="box red"></div> Chưa có người ngồi (Click để chọn chỗ)</div>
+            <div class="legend-item"><div class="box blue"></div> Đã có người ngồi</div>
+            <div class="legend-item"><div class="box mine"></div> Chỗ của bạn</div>
+            <div class="legend-item" id="legend-flag" style="display:none"><div class="box flagged"></div> Đánh dấu gian lận</div>
+        </div>
+            </details>
+        <div id="classroom"></div>
+        <div id="outside-seats"><strong>Chỗ đã đăng ký nhưng không có trong sơ đồ hiện tại</strong> (bấm vào chỗ của bạn để hủy và chọn lại)<div id="outside-list"></div></div>
+        </section>
+
+        <!-- Danh sách điểm danh của lớp đang chọn: chỉ giảng viên thấy -->
+        <section class="tab-panel" id="panel-list" hidden>
+        <div id="attend-panel">
+            <p id="attend-count" style="font-weight:600"></p>
+            <p style="font-size:0.9rem;color:#52616f;margin-bottom:8px">Bấm vào một dòng hoặc một ghế trên sơ đồ để xóa hoặc đánh dấu gian lận. Danh sách tự cập nhật mỗi 30 giây.</p>
+            <div class="list-scroll"><table id="attend-list">
+                <thead><tr><th>STT</th><th>MSSV</th><th>Họ và tên</th><th>Vị trí</th><th>Thời gian</th><th>Trạng thái</th></tr></thead>
+                <tbody></tbody>
+            </table></div>
+        </div>
+            <p id="attend-empty" style="text-align:center">Chọn lớp ở trên để xem danh sách. Nếu đã chọn mà chưa thấy, hãy đăng xuất rồi đăng nhập lại.</p>
+        </section>
+
+        <!-- Quản lý lớp: chỉ giảng viên thấy -->
+        <section class="tab-panel" id="panel-manage" hidden>
+        <div id="admin-panel">
+            <h2>⚙️ Quản lý lớp</h2>
+            <p id="admin-msg" role="status"></p>
+            <p style="font-size:0.9rem;color:#52616f">Sinh viên chỉ thấy các lớp bạn tạo ở đây. Chỗ ngồi được lưu vào tab "T + số tuần + mã lớp" trong bảng tính, ví dụ T16T2K4; chưa có tab thì hệ thống tự tạo. Mỗi sinh viên chỉ điểm danh được ở lớp có tên mình trong danh sách.</p>
+            <p id="roster-msg" style="font-size:0.9rem;font-weight:600;color:#c0392b"></p>
+            <div id="admin-list"></div>
+            <button type="button" class="btn-sm btn-main" id="btn-add-class" style="margin-top:12px" onclick="openClassForm('')">➕ Thêm lớp</button>
+            <button type="button" class="btn-sm btn-outline" id="btn-auto-roster" style="margin-top:12px;display:none" onclick="autoRosters()">🔗 Tự gắn danh sách sinh viên cho các lớp</button>
+            <form id="class-form" onsubmit="submitClassForm(event)">
+                <h3 id="form-title" style="margin-bottom:10px"></h3>
+                <div class="form-grid">
+                    <label>Mã lớp<input id="f-code" maxlength="20" placeholder="VD: T2K4" required list="code-hints" oninput="onCodeInput()"></label>
+                    <datalist id="code-hints"></datalist>
+                    <label>Tên lớp (không bắt buộc)<input id="f-name" maxlength="150" placeholder="VD: Lý thuyết - Thứ 2 kíp 4"></label>
+                    <label>Danh sách sinh viên của lớp<select id="f-roster"></select></label>
+                    <label>Phòng / học kỳ (không bắt buộc)<input id="f-note" maxlength="80" placeholder="VD: D3-301, kỳ 20261"></label>
+                    <label>Số dãy<input id="f-rows" type="number" min="1" max="10" placeholder="VD: 3" required oninput="onFormShape()"></label>
+                    <label>Số bàn mỗi dãy<input id="f-tables" type="number" min="1" max="30" placeholder="VD: 15" required oninput="onFormShape(true)"></label>
+                    <label>Số sinh viên tối đa mỗi bàn<input id="f-seats" type="number" min="1" max="10" placeholder="VD: 5" required oninput="onFormShape()"></label>
+                    <label>Số bậc (1 = phẳng)<select id="f-tiers" onchange="onFormShape(true)"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+                </div>
+                <div class="form-grid" id="f-ends" style="margin-top:12px"></div>
+                <label style="display:block;margin-top:12px"><input type="checkbox" id="f-open"> Cho sinh viên điểm danh lớp này</label>
+                <p id="form-error" role="alert" style="color:#c0392b;font-weight:600;margin-top:8px"></p>
+                <div id="form-preview"></div>
+                <button type="submit" class="btn-sm btn-main" id="btn-save-class">💾 Lưu lớp</button>
+                <button type="button" class="btn-sm btn-outline" onclick="closeClassForm()">Hủy</button>
+            </form>
+        </div>
+        </section>
+
+        <section class="tab-panel" id="panel-account" hidden>
         <div class="user-panel">
             <div class="user-info">
                 <p>🧑‍🎓 <strong>Họ tên:</strong> <span id="info-name"></span></p>
@@ -384,7 +513,6 @@
             </div>
             <div class="user-actions">
                 <button class="btn-sm btn-outline" onclick="togglePasswordChange()">🔑 Đổi mật khẩu</button>
-                <button class="btn-sm btn-danger" onclick="logout()">🚪 Đăng xuất</button>
             </div>
             
             <div id="passwordChangeSection">
@@ -407,57 +535,7 @@
                 </div>
             </div>
         </div>
-
-        <!-- Khung quản lý: chỉ hiện khi giảng viên đăng nhập -->
-        <div id="admin-panel">
-            <h2>⚙️ Quản lý lớp</h2>
-            <p id="admin-msg" role="status"></p>
-            <p style="font-size:0.9rem;color:#52616f">Sinh viên chỉ thấy các lớp bạn tạo ở đây. Chỗ ngồi được lưu vào tab "T + số tuần + mã lớp" trong bảng tính, ví dụ T16T2K4; chưa có tab thì hệ thống tự tạo.</p>
-            <div id="admin-list"></div>
-            <button type="button" class="btn-sm btn-main" id="btn-add-class" style="margin-top:12px" onclick="openClassForm('')">➕ Thêm lớp</button>
-            <form id="class-form" onsubmit="submitClassForm(event)">
-                <h3 id="form-title" style="margin-bottom:10px"></h3>
-                <div class="form-grid">
-                    <label>Mã lớp<input id="f-code" maxlength="20" placeholder="VD: T2K4" required list="code-hints" oninput="onCodeInput()"></label>
-                    <datalist id="code-hints"></datalist>
-                    <label>Tên lớp (không bắt buộc)<input id="f-name" maxlength="150" placeholder="VD: Lý thuyết - Thứ 2 kíp 4"></label>
-                    <label>Phòng / học kỳ (không bắt buộc)<input id="f-note" maxlength="80" placeholder="VD: D3-301, kỳ 20261"></label>
-                    <label>Số dãy<input id="f-rows" type="number" min="1" max="10" placeholder="VD: 3" required oninput="onFormShape()"></label>
-                    <label>Số bàn mỗi dãy<input id="f-tables" type="number" min="1" max="30" placeholder="VD: 15" required oninput="onFormShape(true)"></label>
-                    <label>Số sinh viên tối đa mỗi bàn<input id="f-seats" type="number" min="1" max="10" placeholder="VD: 5" required oninput="onFormShape()"></label>
-                    <label>Số bậc (1 = phẳng)<select id="f-tiers" onchange="onFormShape(true)"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-                </div>
-                <div class="form-grid" id="f-ends" style="margin-top:12px"></div>
-                <label style="display:block;margin-top:12px"><input type="checkbox" id="f-open"> Cho sinh viên điểm danh lớp này</label>
-                <p id="form-error" role="alert" style="color:#c0392b;font-weight:600;margin-top:8px"></p>
-                <div id="form-preview"></div>
-                <button type="submit" class="btn-sm btn-main" id="btn-save-class">💾 Lưu lớp</button>
-                <button type="button" class="btn-sm btn-outline" onclick="closeClassForm()">Hủy</button>
-            </form>
-        </div>
-
-        <div class="class-bar">
-            <label>Chọn lớp để điểm danh<select id="class-select" onchange="selectClass(this.value)"></select></label>
-            <button type="button" class="btn-sm btn-outline" id="btn-flip" onclick="toggleFlip()">⬆ Nhìn từ cuối lớp lên bảng</button>
-            <div id="class-desc"></div>
-        </div>
-
-        <!-- Thanh tìm kiếm chỗ ngồi -->
-        <div class="search-container">
-            <input type="text" id="search-input" placeholder="Nhập MSSV hoặc Họ Tên..." onkeypress="handleSearchKeyPress(event)">
-            <button onclick="searchSeat()">🔍 Tìm vị trí chỗ ngồi</button>
-        </div>
-
-        <div id="status" class="status-bar">Đang kết nối dữ liệu...</div>
-        <div class="legend">
-            <div class="legend-item"><div class="box teacher"></div> Bàn giáo viên</div>
-            <div class="legend-item"><div class="box red"></div> Chưa có người ngồi (Click để chọn chỗ)</div>
-            <div class="legend-item"><div class="box blue"></div> Đã có người ngồi</div>
-            <div class="legend-item"><div class="box mine"></div> Chỗ của bạn</div>
-        </div>
-        <div class="loading" id="loading">Đang đồng bộ dữ liệu lớp học...</div>
-        <div id="classroom"></div>
-        <div id="outside-seats"><strong>Chỗ đã đăng ký nhưng không có trong sơ đồ hiện tại</strong> (bấm vào chỗ của bạn để hủy và chọn lại)<div id="outside-list"></div></div>
+        </section>
     </div>
 
     <!-- Modal: Xác nhận mật khẩu để điểm danh chọn chỗ / hủy chỗ -->
@@ -465,10 +543,25 @@
         <div class="modal">
             <h3 id="modal-title">Xác nhận điểm danh</h3>
             <p id="modal-desc" style="font-size: 0.9rem; color: #555; margin-bottom: 10px;"></p>
-            <label>Nhập lại mật khẩu cá nhân để xác nhận:</label>
+            <div id="class-pass-wrap">
+                <label for="class-pass">Mật khẩu lớp (giảng viên thông báo, đổi mỗi 15 phút):</label>
+                <input type="text" id="class-pass" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="6 chữ số" onkeypress="handleModalKeyPress(event)">
+            </div>
+            <label for="confirm-pass">Nhập lại mật khẩu cá nhân để xác nhận:</label>
             <input type="password" id="confirm-pass" placeholder="Mật khẩu của bạn..." required onkeypress="handleModalKeyPress(event)">
             <button onclick="executeAction()">Xác nhận hoàn tất</button>
             <button class="btn-cancel" onclick="closeModal()">Hủy</button>
+        </div>
+    </div>
+
+    <!-- Modal của giảng viên: xóa chỗ hoặc đánh dấu gian lận -->
+    <div class="modal-overlay" id="admin-modal">
+        <div class="modal">
+            <h3 id="am-name"></h3>
+            <p id="am-info" style="font-size:0.9rem;color:#555;margin-bottom:10px;white-space:pre-line"></p>
+            <button type="button" class="btn-flag" id="am-flag" onclick="adminFlagSeat()"></button>
+            <button type="button" class="btn-cancel" onclick="adminDeleteSeat()">🗑 Xóa điểm danh</button>
+            <button type="button" style="background:#7f8c8d;margin-top:10px" onclick="closeAdminModal()">Đóng</button>
         </div>
     </div>
 
@@ -483,7 +576,7 @@
       'https://script.google.com/macros/s/AKfycbzpdSioGGyDgIPgXWrON-w02wzWdAR32NaNN0ZDiCoC9Kjo0_cFqr3nxyAkmFQjRVK4/exec'
     ];
     // Script DiemDanh.gs: cấp phiên quản lý lớp cho giảng viên
-    const CONFIG_URL = 'https://script.google.com/macros/s/AKfycbyvNK1EPnHG3Rcyv8psJtJDTp68H8vXtK1c5MIp1lu-ZUBGgJ7Q39Slykom45V0nAfMhA/exec';
+    const CONFIG_URL = 'https://script.google.com/macros/s/AKfycby9POmsteFpb-YBTWWbFHqO50AV5O00oAek8JgJfl1Xbg7JALnQxsMiBKKx8YMWhZ6HRA/exec';
 
     async function post(url, body) {
       try {
@@ -559,15 +652,13 @@
     <script>
         // GẮN CỨNG URL MÁY CHỦ VÀ MẬT KHẨU PHÒNG ĐỂ CHẠY ỔN ĐỊNH 100%
         // GAS 1: Máy chủ SƠ ĐỒ ĐIỂM DANH (DiemDanh.gs)
-        const SEAT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyvNK1EPnHG3Rcyv8psJtJDTp68H8vXtK1c5MIp1lu-ZUBGgJ7Q39Slykom45V0nAfMhA/exec";
+        const SEAT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby9POmsteFpb-YBTWWbFHqO50AV5O00oAek8JgJfl1Xbg7JALnQxsMiBKKx8YMWhZ6HRA/exec";
 
         // Máy chủ TÀI KHOẢN SINH VIÊN: xem đoạn ĐĂNG NHẬP CHUNG phía trên
         // Danh sách lớp + sơ đồ: cùng script với GAS 1 (DiemDanh.gs)
         const CONFIG_SCRIPT_URL = SEAT_SCRIPT_URL;
 
-        const CONFIG_SHEET_ID = '1pWxfmmAc04IJCCaj-tzPJjjfgaM-NcHrVeSgrx0kL6I'; 
         
-        let SECRET_PASSWORD = ""; 
         let currentStudent = { id: '', name: '', className: '', password: '' };
         let checkingPass = false;
         let pendingAction = null; 
@@ -577,41 +668,13 @@
         const classroomEl = document.getElementById('classroom');
         const statusEl = document.getElementById('status');
 
-        // Tải mật khẩu phòng từ ô A1 của file cấu hình
-        function loadSystemConfig() {
-            const script = document.createElement('script');
-            script.src = `https://docs.google.com/spreadsheets/d/${CONFIG_SHEET_ID}/gviz/tq?tqx=responseHandler:processConfig`;
-            document.body.appendChild(script);
-        }
-
-        function processConfig(json) {
-            try {
-                let row = json.table.rows[0].c;
-                SECRET_PASSWORD = (row[0] && row[0].v) ? row[0].v.toString().trim() : "";
-            } catch (e) {
-                console.error("Lỗi đọc cấu hình mật khẩu phòng");
-            }
-        }
-
-        window.onload = loadSystemConfig;
-
-        function checkConfigPassword() {
-            const input = document.getElementById('config-pass-input').value.trim();
-            const errorMsg = document.getElementById('config-error');
-            
-            // Nếu chưa tải kịp ô A1 qua gviz, cho phép đi tiếp hoặc so khớp trực tiếp
-            if (SECRET_PASSWORD === "" || input === SECRET_PASSWORD) {
-                document.getElementById('config-screen').style.display = 'none';
-                const session = SSO.get();
-                if (session) { enterStudent(session); return; } // đã đăng nhập ở trang khác
-                document.getElementById('student-login-screen').style.display = 'block';
-                document.getElementById('student-id').focus();
-            } else {
-                errorMsg.innerText = "Mật khẩu phòng điểm danh không đúng!";
-                errorMsg.style.display = 'block';
-            }
-        }
-        function handleConfigKeyPress(e) { if (e.key === 'Enter') checkConfigPassword(); }
+        // Mở trang: đã đăng nhập ở trang khác thì vào thẳng sơ đồ
+        window.onload = () => {
+            const session = SSO.get();
+            if (session) { enterStudent(session); return; }
+            document.getElementById('student-login-screen').style.display = 'block';
+            document.getElementById('student-id').focus();
+        };
 
         // ĐĂNG NHẬP SINH VIÊN
         async function studentLogin() {
@@ -642,6 +705,8 @@
 
             document.getElementById('info-name').innerText = currentStudent.name;
             document.getElementById('info-mssv').innerText = currentStudent.id;
+            document.getElementById('bar-name').innerText = `${currentStudent.name} (${currentStudent.id})`;
+            openTab('seats');
             document.getElementById('info-class').innerText = currentStudent.className;
 
             document.getElementById('student-pass').value = '';
@@ -653,7 +718,6 @@
         }
 
         SSO.watch(session => {
-            if (document.getElementById('config-screen').style.display !== 'none') return; // chưa qua mật khẩu phòng
             if ((session ? session.id : '') === currentStudent.id) return;
             showLoggedOut();
             if (session) enterStudent(session);
@@ -722,6 +786,9 @@
 
         function showLoggedOut() {
             closeModal();
+            closeAdminModal();
+            passwords = {};
+            passwordEnds = nextRefresh = 0;
             currentStudent = { id: '', name: '', className: '', password: '' };
             isAdmin = false;
             configToken = '';
@@ -805,12 +872,28 @@
         let givenClasses = [];     // lớp ở trang Thắc mắc, chỉ để gợi ý khi gõ mã lớp
         let configState = 'none';  // none | ok | old (script chưa cập nhật) | error
         let configError = '';
+        let myClass = null;        // { allowed: [mã lớp], message } của sinh viên; null nếu là admin hoặc script bản cũ
+        let rosters = null;        // các tab trong file danh sách sinh viên (chỉ admin); null khi chưa tải được
         let configRev = 0, configToken = '', isAdmin = false;
         let currentClass = null, classState = null, loadSeq = 0, flipped = false;
         let seatsLoaded = false, editingCode = null, busy = false;
 
         const $ = id => document.getElementById(id);
         const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        // ===== CÁC TAB: mỗi lúc chỉ mở một phần =====
+        const ADMIN_TABS = ['list', 'manage'];
+        function openTab(name) {
+            if (ADMIN_TABS.includes(name) && !isAdmin) name = 'seats';
+            document.querySelectorAll('.tab-panel').forEach(p => { p.hidden = p.id !== 'panel-' + name; });
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                const on = b.dataset.tab === name;
+                b.hidden = ADMIN_TABS.includes(b.dataset.tab) && !isAdmin;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-expanded', on);
+            });
+            $('class-area').hidden = name !== 'seats' && name !== 'list';
+        }
 
         function setStatus(text, color) { statusEl.textContent = text; statusEl.style.color = color || '#0055aa'; }
 
@@ -824,13 +907,16 @@
 
         async function loadSeatConfig() {
             try {
-                const res = await (await fetch(CONFIG_SCRIPT_URL + '?config=1&t=' + Date.now())).json();
+                const res = await (await fetch(CONFIG_SCRIPT_URL + '?config=1&t=' + Date.now() + (isAdmin ? '' : '&student=' + encodeURIComponent(currentStudent.id)))).json();
                 if (!res || !res.success) throw new Error((res && res.message) || 'Script chưa cập nhật bản mới');
                 givenClasses = (res.classes || []).map(c => ({ code: String(c.id).split('_')[0], name: c.label }));
                 if (!('seatmaps' in res)) { configState = 'old'; return; }
                 configState = 'ok';
                 configRev = res.seatRev;
                 seatClasses = res.seatmaps || [];
+                myClass = isAdmin ? null : res.myClass || null;
+                // Sinh viên chỉ thấy lớp của mình
+                if (myClass) seatClasses = seatClasses.filter(c => myClass.allowed.includes(c.code));
             } catch (e) {
                 console.error(e);
                 configState = 'error';
@@ -841,15 +927,22 @@
         async function startSeatView() {
             setStatus('Đang tải danh sách lớp...');
             $('loading').style.display = 'block';
+            myClass = null;
+            rosters = null;
+            seatClasses = [];
             await loadSeatConfig();
             $('loading').style.display = 'none';
+            $('class-label').textContent = myClass && seatClasses.length === 1 ? 'Lớp của bạn' : 'Chọn lớp để điểm danh';
             fillClassSelect();
             renderAdmin();
+            loadRosters();
             let remembered = '';
             try { remembered = localStorage.getItem('diemdanh_lop') || ''; } catch (e) {}
+            if (myClass && seatClasses.length === 1) remembered = seatClasses[0].code;
             await selectClass(seatClasses.some(c => c.code === remembered) ? remembered : '');
             if (configState !== 'ok') setStatus('Không tải được danh sách lớp. Hãy tải lại trang hoặc báo giảng viên.', 'red');
-            else if (!seatClasses.length) setStatus(isAdmin ? 'Chưa có lớp nào. Hãy bấm "Thêm lớp" ở trên.' : 'Giảng viên chưa tạo lớp nào.', '#b9770e');
+            else if (!seatClasses.length && myClass && configRev) setStatus(myClass.message, '#c0392b');
+            else if (!seatClasses.length) setStatus(isAdmin ? 'Chưa có lớp nào. Hãy mở phần "Quản lý lớp" rồi bấm "Thêm lớp".' : 'Giảng viên chưa tạo lớp nào.', '#b9770e');
         }
 
         const classTitle = c => c.name && c.name !== c.code ? `${c.code} - ${c.name}` : c.code;
@@ -929,7 +1022,7 @@
                 if (!isTaken(info)) continue;
                 const el = $(seatId);
                 if (!el || !classroomEl.contains(el)) { outside.push([seatId, info]); continue; }
-                el.className = 'seat taken' + (String(info.studentId).trim() === currentStudent.id ? ' mine' : '');
+                el.className = 'seat taken' + (info.flagged ? ' flagged' : String(info.studentId).trim() === currentStudent.id ? ' mine' : '');
                 el.textContent = String(info.name).trim().split(/\s+/).pop();
                 el.title = `${info.name} (${info.studentId})`;
             }
@@ -938,7 +1031,7 @@
             list.innerHTML = '';
             outside.forEach(([seatId, info]) => {
                 const el = document.createElement('div');
-                el.className = 'seat taken' + (String(info.studentId).trim() === currentStudent.id ? ' mine' : '');
+                el.className = 'seat taken' + (info.flagged ? ' flagged' : String(info.studentId).trim() === currentStudent.id ? ' mine' : '');
                 el.textContent = `${info.name}: ${seatId}`;
                 el.dataset.seat = seatId;
                 el.onclick = () => promptAction(seatId);
@@ -946,9 +1039,16 @@
             });
             $('outside-seats').style.display = currentClass && outside.length ? 'block' : 'none';
             classroomEl.classList.toggle('classroom-locked', !!lockReason());
+            renderAttendList();
         }
 
         async function readClass(code) {
+            if (isAdmin && configToken) {
+                const view = await postConfig({ action: 'admin_view', token: configToken, classCode: code });
+                if (view.success) { setPasswords(view); return view; }
+                if (view.code !== 'AUTH') throw new Error(view.message === 'Hành động không hợp lệ!' ? 'Hãy cập nhật DiemDanh.gs bản mới' : view.message);
+                dropAdminToken(view.message);
+            }
             const data = await (await fetch(`${SEAT_SCRIPT_URL}?class=${encodeURIComponent(code)}&t=${Date.now()}`)).json();
             if (!data || !data.success || data.classCode !== code) throw new Error((data && data.message) || 'Máy chủ điểm danh chưa cập nhật bản mới');
             return data;
@@ -969,7 +1069,7 @@
                 $('loading').style.display = 'none';
                 const n = Object.values(seatDataCache).filter(isTaken).length;
                 const why = lockReason();
-                setStatus(`Lớp ${currentClass.code}: đã có ${n} sinh viên điểm danh. ` + (why || (findStudentSeat(currentStudent.id) ? 'Bạn đã điểm danh ✅' : 'Bấm vào một ghế trống để điểm danh.')));
+                setStatus(`Lớp ${currentClass.code}: đã có ${n} sinh viên điểm danh. ` + ((isAdmin ? '' : why) || (isAdmin ? '' : findStudentSeat(currentStudent.id) ? 'Bạn đã điểm danh ✅' : 'Bấm vào một ghế trống để điểm danh.')));
                 return true;
             } catch (error) {
                 if (seq !== loadSeq) return false;
@@ -980,6 +1080,139 @@
                 setStatus('Lỗi tải sơ đồ lớp: ' + error.message, 'red');
                 return false;
             }
+        }
+
+        // ===== MẬT KHẨU LỚP VÀ DANH SÁCH ĐIỂM DANH (GIẢNG VIÊN) =====
+        let passwords = {};        // mã lớp: [đang dùng, kế tiếp]
+        let passwordEnds = 0;      // lúc mật khẩu đang dùng hết hạn, theo đồng hồ máy này
+        let passwordStep = 300000;  // bao lâu đổi một lần, script báo về (bản script cũ: 5 phút)
+        let nextRefresh = 0, refreshing = false;
+        let adminSeat = null;      // ghế đang mở trong hộp thoại của giảng viên
+
+        function dropAdminToken(message) {
+            configToken = '';
+            SSO.update({ configToken: '' });
+            passwords = {};
+            adminMsg(message, true);
+        }
+
+        function setPasswords(view) {
+            passwords = view.passwords;
+            passwordEnds = Date.now() + view.msLeft;
+            passwordStep = view.stepMs || 300000;
+            nextRefresh = Date.now() + 30000;
+            showPasswords();
+        }
+
+        function showPasswords() {
+            const code = currentClass ? currentClass.code : '';
+            const ready = isAdmin && !!passwords[code];
+            $('pw-box').style.display = $('attend-panel').style.display = ready ? 'block' : 'none';
+            $('attend-empty').style.display = ready ? 'none' : '';
+            $('legend-flag').style.display = isAdmin ? '' : 'none';
+            if (!isAdmin) return;
+            const left = Math.max(0, Math.ceil((passwordEnds - Date.now()) / 1000));
+            $('pw-class').textContent = code;
+            $('pw-now').textContent = passwords[code] ? passwords[code][0] : '';
+            $('pw-left').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+            document.querySelectorAll('[data-pw]').forEach(el => {
+                el.textContent = passwords[el.dataset.pw] ? '🔑 Mật khẩu điểm danh: ' + passwords[el.dataset.pw][0] : '';
+            });
+        }
+
+        // Tải lại mật khẩu và danh sách mà không làm gián đoạn việc đang làm
+        async function refreshAdmin() {
+            if (refreshing) return;
+            refreshing = true;
+            nextRefresh = Date.now() + 30000;
+            const seq = loadSeq, code = currentClass ? currentClass.code : '', token = configToken;
+            try {
+                const view = await postConfig({ action: 'admin_view', token, classCode: code });
+                if (token !== configToken) return; // đã đăng xuất
+                if (view.success) {
+                    setPasswords(view);
+                    if (code && seq === loadSeq && !busy) {
+                        classState = view;
+                        seatDataCache = view.seats;
+                        seatsLoaded = true;
+                        paintSeats();
+                    }
+                } else if (view.code === 'AUTH') {
+                    dropAdminToken(view.message);
+                }
+            } catch (e) {
+                console.error(e); // mất mạng tạm thời: lần sau tải lại
+            } finally {
+                refreshing = false;
+            }
+        }
+
+        setInterval(() => {
+            if (!isAdmin || !configToken) return;
+            if (passwordEnds && Date.now() >= passwordEnds) {
+                // Đổi ngay sang mật khẩu kế tiếp đã tải sẵn, rồi tải lại từ máy chủ
+                for (const code in passwords) passwords[code] = [passwords[code][1], ''];
+                passwordEnds += passwordStep;
+                nextRefresh = Date.now() + 1500;
+            }
+            showPasswords();
+            if (configState === 'ok' && !document.hidden && !busy && Date.now() >= nextRefresh) refreshAdmin();
+        }, 1000);
+
+        function renderAttendList() {
+            showPasswords();
+            if (!isAdmin) return;
+            const rows = Object.entries(seatDataCache).filter(([, info]) => isTaken(info));
+            const flagged = rows.filter(([, info]) => info.flagged).length;
+            $('attend-count').textContent = `Đã điểm danh: ${rows.length} sinh viên` + (flagged ? `, đánh dấu gian lận: ${flagged}` : '');
+            const body = $('attend-list').querySelector('tbody');
+            body.innerHTML = rows.map(([seatId, info], i) => `<tr tabindex="0" data-seat="${esc(seatId)}" class="${info.flagged ? 'flagged-row' : ''}">
+                <td>${i + 1}</td><td>${esc(info.studentId)}</td><td>${esc(info.name)}</td><td>${esc(formatSeatLocation(seatId))}</td><td>${esc(info.time)}</td><td>${info.flagged ? '⚠️ Gian lận' : ''}</td></tr>`).join('')
+                || '<tr><td colspan="6">Chưa có sinh viên nào điểm danh.</td></tr>';
+            body.querySelectorAll('[data-seat]').forEach(tr => {
+                tr.onclick = () => openAdminModal(tr.dataset.seat);
+                tr.onkeydown = e => { if (e.key === 'Enter') openAdminModal(tr.dataset.seat); };
+            });
+        }
+
+        function openAdminModal(seatId) {
+            const info = seatDataCache[seatId];
+            if (busy || !isTaken(info)) return;
+            if (!configToken) { alert('Phiên quản lý đã hết hạn. Hãy đăng xuất rồi đăng nhập lại.'); return; }
+            adminSeat = { classCode: currentClass.code, seatId, studentId: info.studentId, name: info.name, flagged: !!info.flagged };
+            $('am-name').textContent = info.name;
+            $('am-info').textContent = `MSSV: ${info.studentId}\n${formatSeatLocation(seatId)}` + (info.time ? `\nĐiểm danh lúc: ${info.time}` : '') + (info.flagged ? '\n⚠️ Đã đánh dấu gian lận' : '');
+            $('am-flag').textContent = info.flagged ? '↩ Bỏ đánh dấu gian lận' : '⚠️ Đánh dấu gian lận';
+            $('admin-modal').style.display = 'flex';
+        }
+        function closeAdminModal() { $('admin-modal').style.display = 'none'; adminSeat = null; }
+
+        function adminFlagSeat() {
+            const s = adminSeat;
+            adminAct({ action: 'admin_flag', flagged: !s.flagged }, s.flagged ? `Đã bỏ đánh dấu ${s.name}.` : `Đã đánh dấu gian lận: ${s.name}.`);
+        }
+        function adminDeleteSeat() {
+            if (!confirm(`Xóa điểm danh của ${adminSeat.name} (${adminSeat.studentId})? Dòng này sẽ bị xóa khỏi bảng tính.`)) return;
+            adminAct({ action: 'admin_delete' }, `Đã xóa điểm danh của ${adminSeat.name}.`);
+        }
+
+        async function adminAct(body, okText) {
+            const s = adminSeat;
+            closeAdminModal();
+            setBusy(true);
+            setStatus('Đang lưu...', '#e67e22');
+            let error = '';
+            try {
+                const res = await postConfig({ ...body, token: configToken, classCode: s.classCode, seatId: s.seatId, studentId: s.studentId });
+                if (!res.success) error = res.message || 'Không lưu được.';
+                if (res.code === 'AUTH') dropAdminToken(res.message);
+            } catch (e) {
+                console.error(e);
+                error = 'Lỗi kết nối, chưa chắc đã lưu. Hãy kiểm tra lại danh sách.';
+            }
+            await fetchInitialData();
+            setBusy(false);
+            setStatus(error || okText, error ? 'red' : '#27ae60');
         }
 
         // Khóa ô chọn lớp trong lúc đang lưu để không ghi nhầm lớp
@@ -998,17 +1231,86 @@
 
         function adminMsg(text, isError) { $('admin-msg').textContent = text; $('admin-msg').style.color = isError ? '#c0392b' : '#218c54'; }
 
+        // Tải tên các danh sách sinh viên để admin gắn vào lớp, và báo MSSV bị trùng ở nhiều lớp
+        async function loadRosters() {
+            if (!isAdmin || !configToken || configState !== 'ok') return;
+            const who = currentStudent.id;
+            let res = null;
+            try { res = await postConfig({ action: 'rosters', token: configToken }); } catch (e) { console.error(e); }
+            if (currentStudent.id !== who) return; // đã đăng xuất trong lúc chờ
+            rosters = res && res.success ? res.rosters : null;
+            if (rosters) {
+                const d = res.duplicates;
+                $('roster-msg').textContent = d.length
+                    ? `⚠️ ${d.length} sinh viên có tên ở nhiều lớp nên chưa điểm danh được: ` + d.slice(0, 10).map(x => `${x.id} (${x.codes.join(', ')})`).join('; ') + (d.length > 10 ? '...' : '')
+                    : '';
+            } else {
+                $('roster-msg').textContent = 'Chưa tải được danh sách sinh viên. Hãy cập nhật DiemDanh.gs bản mới, hoặc đăng xuất rồi đăng nhập lại.';
+            }
+            if (editingCode !== null) fillRosterSelect($('f-roster').value);
+            renderAdmin();
+        }
+
+        function rosterNote(c) {
+            if (!c.roster) return '⚠️ Chưa gắn danh sách sinh viên';
+            const found = rosters && rosters.find(x => x.name === c.roster);
+            if (rosters && !found) return `⚠️ Không còn danh sách "${c.roster}" trong bảng tính`;
+            return `Danh sách: ${c.roster}${found ? ` (${found.count} sinh viên)` : ''}`;
+        }
+
+        // Tìm tab có tên chứa mã lớp (T2K4) hoặc mã học phần (173929) của lớp; chỉ nhận khi khớp đúng một tab
+        function matchRosters() {
+            const words = text => String(text || '').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+            const used = new Set(seatClasses.map(c => c.roster).filter(Boolean));
+            const pairs = [];
+            seatClasses.filter(c => !c.roster).forEach(c => {
+                const given = givenClasses.find(g => g.code === c.code);
+                const keys = [c.code, ...words(c.name + ' ' + (given ? given.name : '')).filter(w => /^\d{5,}$/.test(w))];
+                const hits = (rosters || []).filter(x => !used.has(x.name) && words(x.name).some(w => keys.includes(w)));
+                if (hits.length === 1) pairs.push({ code: c.code, roster: hits[0].name, count: hits[0].count });
+            });
+            // Một tab khớp với hai lớp thì để admin tự chọn
+            return pairs.filter(p => pairs.filter(q => q.roster === p.roster).length === 1);
+        }
+
+        async function autoRosters() {
+            if (busy) return;
+            const pairs = matchRosters();
+            if (!pairs.length) { alert('Không có tab nào trùng tên với mã lớp. Hãy bấm Sửa ở từng lớp và chọn danh sách sinh viên.'); return; }
+            if (!confirm('Gắn danh sách sinh viên như sau?\n\n' + pairs.map(p => `${p.code}: ${p.roster} (${p.count} sinh viên)`).join('\n'))) return;
+            const next = seatClasses.map(c => {
+                const p = pairs.find(x => x.code === c.code);
+                return p ? { ...c, roster: p.roster } : c;
+            });
+            if (await saveSeatmaps(next, `Đã gắn danh sách cho ${pairs.length} lớp.`)) closeClassForm();
+        }
+
+        function fillRosterSelect(value) {
+            const taken = name => seatClasses.find(c => c.roster === name && c.code !== editingCode);
+            const names = (rosters || []).map(x => x.name);
+            if (value && !names.includes(value)) names.push(value); // vẫn giữ lựa chọn đã lưu
+            $('f-roster').innerHTML = '<option value="">-- Chưa gắn danh sách --</option>' + names.map(name => {
+                const used = taken(name), info = (rosters || []).find(x => x.name === name);
+                return `<option value="${esc(name)}" ${used ? 'disabled' : ''}>${esc(name)}${info ? ` (${info.count} sinh viên)` : ''}${used ? ` - đang dùng cho ${esc(used.code)}` : ''}</option>`;
+            }).join('');
+            $('f-roster').value = value;
+        }
+
         function renderAdmin() {
             $('admin-panel').style.display = isAdmin ? 'block' : 'none';
             if (!isAdmin) return;
             if (configState === 'old') adminMsg('Script DiemDanh.gs đang chạy bản cũ nên chưa lưu được sơ đồ. Hãy dán mã mới và triển khai phiên bản mới, rồi tải lại trang.', true);
             if (configState === 'error') adminMsg(`Không tải được sơ đồ đã lưu nên tạm khóa chỉnh sửa (${configError}). Hãy tải lại trang.`, true);
             const off = configState !== 'ok' || busy ? 'disabled' : '';
-            $('btn-add-class').disabled = !!off;
+            $('btn-add-class').disabled = $('btn-auto-roster').disabled = !!off;
+            $('btn-auto-roster').style.display = rosters && seatClasses.some(c => !c.roster) ? '' : 'none';
             $('admin-list').innerHTML = seatClasses.map(c => `<div class="admin-row"><div><strong>${esc(classTitle(c))}</strong>${c.open === false ? ' 🔒 Đang khóa' : ''}
-                <small>${c.rows} dãy, mỗi dãy ${c.tables} bàn, tối đa ${c.seats} sinh viên/bàn, ${c.tiers.length} bậc${c.tiers.length > 1 ? ' (bàn cuối mỗi bậc: ' + c.tiers.join(', ') + ')' : ''}${c.note ? ' · ' + esc(c.note) : ''}</small></div>
+                <small>${c.rows} dãy, mỗi dãy ${c.tables} bàn, tối đa ${c.seats} sinh viên/bàn, ${c.tiers.length} bậc${c.tiers.length > 1 ? ' (bàn cuối mỗi bậc: ' + c.tiers.join(', ') + ')' : ''}${c.note ? ' · ' + esc(c.note) : ''}</small>
+                <small>${esc(rosterNote(c))}</small>
+                <small data-pw="${esc(c.code)}" style="color:#d35400;font-weight:600"></small></div>
                 <div class="acts"><button type="button" class="btn-sm btn-outline" ${off} onclick="openClassForm('${esc(c.code)}')">✏️ Sửa</button>
                 <button type="button" class="btn-sm btn-outline" ${off} onclick="deleteClass('${esc(c.code)}')">🗑 Xóa</button></div></div>`).join('') || '<p>Chưa có lớp nào.</p>';
+            showPasswords();
         }
 
         function openClassForm(code) {
@@ -1022,6 +1324,7 @@
             $('f-code').readOnly = !!c;
             $('f-name').value = v.name;
             $('f-note').value = v.note || '';
+            fillRosterSelect(v.roster || '');
             $('f-rows').value = v.rows;
             $('f-tables').value = v.tables;
             $('f-seats').value = v.seats;
@@ -1041,6 +1344,10 @@
         function onCodeInput() {
             const g = givenClasses.find(x => x.code === $('f-code').value.trim().toUpperCase());
             if ($('f-name').value === autoName) $('f-name').value = autoName = g ? g.name : '';
+            // Danh sách trùng tên với mã lớp thì chọn sẵn
+            const code = $('f-code').value.trim().toUpperCase();
+            const same = [...$('f-roster').options].find(o => o.value && !o.disabled && o.value.trim().toUpperCase() === code);
+            if (same) $('f-roster').value = same.value;
         }
 
         // Ô nhập bàn cuối của từng bậc; bậc cuối luôn kết thúc ở bàn cuối nên không cần nhập
@@ -1052,7 +1359,7 @@
         function readForm() {
             const tables = Number($('f-tables').value);
             return {
-                code: $('f-code').value.trim().toUpperCase(), name: $('f-name').value.trim() || $('f-code').value.trim().toUpperCase(), note: $('f-note').value.trim(),
+                code: $('f-code').value.trim().toUpperCase(), name: $('f-name').value.trim() || $('f-code').value.trim().toUpperCase(), note: $('f-note').value.trim(), roster: $('f-roster').value,
                 rows: Number($('f-rows').value), tables, seats: Number($('f-seats').value),
                 tiers: [...document.querySelectorAll('.f-end')].map(e => Number(e.value)).concat(tables), open: $('f-open').checked
             };
@@ -1133,6 +1440,7 @@
             setBusy(false);
             $('btn-save-class').disabled = false;
             renderAdmin();
+            if (ok) loadRosters(); // cập nhật cảnh báo trùng lớp
             return ok;
         }
 
@@ -1198,10 +1506,10 @@
 
         function promptAction(seatId) {
             if (busy) return;
+            if (isAdmin && isTaken(seatDataCache[seatId])) { openAdminModal(seatId); return; }
             const why = lockReason();
             if (why) {
-                const info = seatDataCache[seatId];
-                alert(isAdmin && isTaken(info) ? `${info.name} (${info.studentId})\n${formatSeatLocation(seatId)}` : why);
+                alert(why);
                 return;
             }
             targetSeatId = seatId;
@@ -1232,9 +1540,12 @@
                 document.getElementById('modal-desc').innerText = `Đăng ký chỗ ngồi cho: ${currentStudent.name} (${currentStudent.id})`;
             }
 
+            const booking = pendingAction === 'book';
+            $('class-pass-wrap').style.display = booking ? '' : 'none';
+            $('class-pass').value = '';
             document.getElementById('confirm-pass').value = '';
             document.getElementById('modal').style.display = 'flex';
-            document.getElementById('confirm-pass').focus();
+            $(booking ? 'class-pass' : 'confirm-pass').focus();
         }
 
         function closeModal() { 
@@ -1245,7 +1556,9 @@
 
         async function executeAction() {
             let inputPass = document.getElementById('confirm-pass').value.trim();
-            if (!inputPass) { alert("Vui lòng nhập mật khẩu xác nhận!"); return; }
+            const classPassword = $('class-pass').value.replace(/\D/g, '');
+            if (pendingAction === 'book' && !classPassword) { alert('Vui lòng nhập mật khẩu lớp!'); $('class-pass').focus(); return; }
+            if (!inputPass) { alert("Vui lòng nhập mật khẩu cá nhân!"); document.getElementById('confirm-pass').focus(); return; }
 
             if (!currentStudent.password) {
                 // Đã đăng nhập từ trang khác: nhờ máy chủ kiểm tra mật khẩu
@@ -1307,6 +1620,7 @@
                         body: JSON.stringify({
                             action: 'book',
                             classCode: classCode,
+                            classPassword: classPassword,
                             seatId: seatId,
                             studentId: currentStudent.id,
                             name: currentStudent.name
@@ -1316,6 +1630,7 @@
                     let result = null;
                     try { result = JSON.parse(responseText); } catch (e) { /* Máy chủ có thể trả về nội dung rỗng. */ }
                     if (!response.ok || (result && result.success === false)) {
+                        if (result && result.code === 'CLASS_PASSWORD') alert('❌ ' + result.message);
                         throw new Error((result && result.message) || 'Máy chủ từ chối đăng ký ghế.');
                     }
 
@@ -1370,5 +1685,36 @@
         }
         function handleModalKeyPress(e) { if (e.key === 'Enter') executeAction(); }
     </script>
+<!-- ===== RÊ CHUỘT ĐỂ MỞ TAB + NÚT CÀI APP (đoạn này giống hệt nhau ở cả 4 file) ===== -->
+<script>
+  // Rê chuột vào tên phần nào thì mở phần đó; chờ 0,2 giây để lướt ngang không bị nhảy tab.
+  // Điện thoại không rê chuột được nên chạm để mở. Nội dung đang nhập dở ở các phần vẫn được giữ.
+  (() => {
+    let timer = 0;
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.addEventListener('pointerenter', e => {
+        clearTimeout(timer);
+        if (e.pointerType === 'mouse') timer = setTimeout(() => openTab(b.dataset.tab), 200);
+      });
+      b.addEventListener('pointerleave', () => clearTimeout(timer));
+    });
+    // Trình duyệt báo cài được thì mới hiện nút; đã cài rồi thì không hiện
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      let btn = document.getElementById('btnInstall');
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'btnInstall';
+        btn.textContent = '📲 Cài ứng dụng lên máy';
+        document.querySelector('nav').after(btn);
+      }
+      btn.hidden = false;
+      btn.onclick = () => { btn.hidden = true; e.prompt(); };
+    });
+    window.addEventListener('appinstalled', () => { const b = document.getElementById('btnInstall'); if (b) b.hidden = true; });
+  })();
+</script>
+
 </body>
 </html>

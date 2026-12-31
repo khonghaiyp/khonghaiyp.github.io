@@ -1,4 +1,3 @@
-<!-- ThacmacV1.6 -->
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -160,6 +159,25 @@
     .list-filter summary { cursor:pointer; width:fit-content; padding:6px 0; font-size:14px; font-weight:bold; color:#2b6cb0; }
     .list-filter .list-tools { margin-top:8px; }
     .panel-title { font-size:1.5rem; color:#d9534f; margin-bottom:16px; }
+  </style>
+
+  <!-- Ứng dụng trên điện thoại (giống nhau ở cả 4 trang) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="theme-color" content="#0a4aa8">
+  <style>
+    #btnInstall { display:block; margin:12px auto; min-height:44px; padding:10px 20px; background:#0a4aa8; color:#fff; border:none; border-radius:8px; font:inherit; font-weight:bold; cursor:pointer; }
+    #btnInstall[hidden], nav[style*="none"] + #btnInstall { display:none; }
+    @media (max-width:640px) {
+      body nav, body #siteNav { flex-wrap:nowrap; }
+      body header { padding:10px 12px; }
+      body h1 { font-size:1.25rem; margin:6px 0; }
+      body .tab-rail { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px; }
+      body .tab-btn { padding:6px 10px; font-size:13px; line-height:1.25; text-align:left; white-space:normal; }
+      body .user-bar .btn-sm, body .user-bar .btn { flex:none; }
+      body nav a, body #siteNav a { flex:1; padding:12px 2px; text-align:center; font-size:14px; white-space:nowrap; }
+    }
   </style>
 </head>
 <h1>Lớp thầy Khổng Văn Hải</h1>
@@ -345,7 +363,7 @@
       'https://script.google.com/macros/s/AKfycbzpdSioGGyDgIPgXWrON-w02wzWdAR32NaNN0ZDiCoC9Kjo0_cFqr3nxyAkmFQjRVK4/exec'
     ];
     // Script DiemDanh.gs: cấp phiên quản lý lớp cho giảng viên
-    const CONFIG_URL = 'https://script.google.com/macros/s/AKfycbyvNK1EPnHG3Rcyv8psJtJDTp68H8vXtK1c5MIp1lu-ZUBGgJ7Q39Slykom45V0nAfMhA/exec';
+    const CONFIG_URL = 'https://script.google.com/macros/s/AKfycby9POmsteFpb-YBTWWbFHqO50AV5O00oAek8JgJfl1Xbg7JALnQxsMiBKKx8YMWhZ6HRA/exec';
 
     async function post(url, body) {
       try {
@@ -423,7 +441,7 @@
   window._reloaders = {};
   // Script lưu danh sách lớp (file DiemDanh.gs). Dán URL .../exec sau khi triển khai vào đây.
   // Để trống = chế độ xem thử: thay đổi chỉ lưu trên trình duyệt đang dùng.
-  const CONFIG_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyvNK1EPnHG3Rcyv8psJtJDTp68H8vXtK1c5MIp1lu-ZUBGgJ7Q39Slykom45V0nAfMhA/exec';
+  const CONFIG_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby9POmsteFpb-YBTWWbFHqO50AV5O00oAek8JgJfl1Xbg7JALnQxsMiBKKx8YMWhZ6HRA/exec';
 
   // Các chức năng có thể thêm cho lớp. "topic" là tên ghi trong [Vấn đề: ...]
   const FEATURES = [
@@ -1369,6 +1387,37 @@
       });
   });
 
+</script>
+
+<!-- ===== RÊ CHUỘT ĐỂ MỞ TAB + NÚT CÀI APP (đoạn này giống hệt nhau ở cả 4 file) ===== -->
+<script>
+  // Rê chuột vào tên phần nào thì mở phần đó; chờ 0,2 giây để lướt ngang không bị nhảy tab.
+  // Điện thoại không rê chuột được nên chạm để mở. Nội dung đang nhập dở ở các phần vẫn được giữ.
+  (() => {
+    let timer = 0;
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.addEventListener('pointerenter', e => {
+        clearTimeout(timer);
+        if (e.pointerType === 'mouse') timer = setTimeout(() => openTab(b.dataset.tab), 200);
+      });
+      b.addEventListener('pointerleave', () => clearTimeout(timer));
+    });
+    // Trình duyệt báo cài được thì mới hiện nút; đã cài rồi thì không hiện
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      let btn = document.getElementById('btnInstall');
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'btnInstall';
+        btn.textContent = '📲 Cài ứng dụng lên máy';
+        document.querySelector('nav').after(btn);
+      }
+      btn.hidden = false;
+      btn.onclick = () => { btn.hidden = true; e.prompt(); };
+    });
+    window.addEventListener('appinstalled', () => { const b = document.getElementById('btnInstall'); if (b) b.hidden = true; });
+  })();
 </script>
 
 </body>

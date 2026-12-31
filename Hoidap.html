@@ -52,36 +52,6 @@
     .btn-outline { background: transparent; border: 1px solid #0055aa; color: #0055aa; }
     .btn-outline:hover { background: #e0f2fe; }
 
-    /* MENU THÔNG TIN SINH VIÊN (DROPDOWN) */
-    .profile-container { position: relative; display: inline-block; }
-    .profile-icon { background: #e0f2fe; color: #0055aa; padding: 10px 18px; border-radius: 30px; cursor: pointer; font-weight: bold; border: 1px solid #bae6fd; transition: 0.2s; display: flex; align-items: center; gap: 8px;}
-    .profile-icon:hover { background: #bae6fd; }
-    
-    .profile-dropdown { 
-      display: none; 
-      position: absolute; 
-      right: 0; 
-      top: 100%; 
-      margin-top: 8px; 
-      background: white; 
-      min-width: 260px; 
-      box-shadow: 0 10px 25px rgba(0,0,0,0.15); 
-      border-radius: 8px; 
-      border: 1px solid #e2e8f0; 
-      z-index: 1000; 
-      padding: 20px; 
-    }
-    
-    /* Hiển thị menu khi di chuột vào phần profile-container */
-    .profile-container:hover .profile-dropdown { display: block; }
-    
-    .profile-info p { margin: 0 0 8px 0; font-size: 14px; color: #334155; border-bottom: 1px dashed #e2e8f0; padding-bottom: 5px; }
-    .profile-info p:last-child { border-bottom: none; }
-    .profile-info strong { color: #0055aa; }
-    
-    .profile-actions { margin-top: 15px; border-top: 1px solid #e2e8f0; padding-top: 15px; display: flex; flex-direction: column; gap: 10px; }
-    .profile-actions .btn { width: 100%; }
-
     /* CÁC THÀNH PHẦN KHÁC */
     .selection-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
     .qa-header { background: #0055aa; color: white; padding: 15px; border-radius: 8px 8px 0 0; margin: -25px -25px 20px -25px; font-size: 18px; font-weight: bold; text-align: center;}
@@ -129,8 +99,6 @@
     @media (max-width: 600px) { .selection-grid { grid-template-columns: 1fr; } }
 
     /* ===== QUẢN LÝ MÔN VÀ CHƯƠNG (ADMIN) ===== */
-    #adminPanel { margin-top: 20px; border: 1px solid #bae6fd; border-radius: 8px; background: #f8fafc; }
-    #adminPanel summary { padding: 12px 16px; cursor: pointer; font-weight: bold; color: #0055aa; }
     #adminForm { padding: 4px 16px 16px; }
     #adminForm fieldset { border: none; min-width: 0; }
     #adminForm .hint { font-weight: normal; font-size: 14px; color: #475569; }
@@ -166,6 +134,49 @@
       .container.wide .comments-list { padding: 0; border: none; }
       .comment-content { font-size: 17px; }
       .comment-children { margin-left: 6px; padding-left: 10px; }
+    }
+    /* ===== CÁC TAB THU GỌN (cùng kiểu với trang Thắc mắc) ===== */
+    .tab-panel[hidden], .tab-btn[hidden] { display: none; }
+    .tab-rail { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; background: #fff; color: #004080; border: 1px solid #cbd5e0; border-radius: 8px; font: inherit; font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .tab-btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tab-btn:hover { background: #ebf4ff; }
+    .tab-btn.active { background: #0055aa; border-color: #0055aa; color: #fff; }
+    .tab-btn:focus-visible { outline: 3px solid #90cdf4; outline-offset: 2px; }
+    /* Máy tính có chuột: thanh tab nép ở mép trái, rê chuột vào mới hiện tên */
+    @media (hover: hover) and (min-width: 1040px) {
+      .tab-rail { position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 20; flex-direction: column; flex-wrap: nowrap; gap: 4px; margin: 0; padding: 6px; width: 58px; box-sizing: border-box; overflow: hidden; background: #fff; border: 1px solid #cbd5e0; border-left: none; border-radius: 0 12px 12px 0; box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: width .18s ease; }
+      .tab-rail:hover, .tab-rail:has(:focus-visible) { width: 262px; }
+      .tab-btn { width: 100%; padding: 8px 11px; gap: 14px; border-color: transparent; }
+      .tab-btn span { opacity: 0; transition: opacity .15s; }
+      .tab-rail:hover .tab-btn span, .tab-rail:has(:focus-visible) .tab-btn span { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) { .tab-rail, .tab-btn span { transition: none; } }
+    .user-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 14px; }
+    .user-bar .btn { width: auto; flex: none; padding: 8px 14px; font-size: 14px; }
+    @media (hover: hover) and (min-width: 1040px) { .container.wide { padding-left: 62px; } }
+    .container.wide .card { padding: 20px 30px; }
+    .container.wide .qa-header { margin: -20px -30px 20px; }
+    #accountInfo p { margin-bottom: 8px; }
+    @media (max-width: 700px) { .container.wide .card { padding: 16px 14px; } .container.wide .qa-header { margin: -16px -14px 16px; } }
+  </style>
+
+  <!-- Ứng dụng trên điện thoại (giống nhau ở cả 4 trang) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="theme-color" content="#0a4aa8">
+  <style>
+    #btnInstall { display:block; margin:12px auto; min-height:44px; padding:10px 20px; background:#0a4aa8; color:#fff; border:none; border-radius:8px; font:inherit; font-weight:bold; cursor:pointer; }
+    #btnInstall[hidden], nav[style*="none"] + #btnInstall { display:none; }
+    @media (max-width:640px) {
+      body nav, body #siteNav { flex-wrap:nowrap; }
+      body header { padding:10px 12px; }
+      body h1 { font-size:1.25rem; margin:6px 0; }
+      body .tab-rail { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px; }
+      body .tab-btn { padding:6px 10px; font-size:13px; line-height:1.25; text-align:left; white-space:normal; }
+      body .user-bar .btn-sm, body .user-bar .btn { flex:none; }
+      body nav a, body #siteNav a { flex:1; padding:12px 2px; text-align:center; font-size:14px; white-space:nowrap; }
     }
   </style>
 </head>
@@ -203,39 +214,21 @@
       <p id="authError" style="color: red; margin-bottom: 0; display: none; font-weight: bold; text-align: center;"></p>
     </div>
 
-    <!-- MÀN HÌNH SAU KHI ĐĂNG NHẬP -->
-    <div id="userSection" style="display: none;">
-      
-      <!-- MENU THÔNG TIN (Di chuột để hiện chức năng) -->
-      <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
-        <div class="profile-container">
-          <div class="profile-icon">
-            🧑‍🎓 <span id="lblShortName"></span> ▼
-          </div>
-          <div class="profile-dropdown">
-            <div class="profile-info">
-              <p><strong>Họ tên:</strong> <span id="lblStudentName"></span></p>
-              <p><strong>MSSV:</strong> <span id="lblStudentMSSV"></span></p>
-              <p><strong>Lớp:</strong> <span id="lblStudentClass"></span></p>
-              <p><strong>Email:</strong> <span id="lblStudentEmail"></span></p>
-            </div>
-            <div class="profile-actions">
-              <button class="btn btn-outline" onclick="toggleChangePwdPanel()">🔑 Đổi mật khẩu</button>
-              <button class="btn btn-danger" onclick="handleLogout()">🚪 Đăng xuất</button>
-            </div>
-          </div>
-        </div>
-      </div>
+  </div>
 
-      <!-- BẢNG ĐỔI MẬT KHẨU (Sẽ hiện ra khi bấm nút trong menu) -->
-      <div id="changePasswordPanel" style="display: none; margin-bottom: 20px; padding: 15px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
-        <h4 style="margin-top:0;">Thay đổi mật khẩu</h4>
-        <div class="pwd-wrap"><input type="password" id="txtNewPassword" placeholder="Nhập mật khẩu mới..."><button type="button" class="pwd-toggle" onclick="togglePasswordVisibility(this)" aria-label="Hiện mật khẩu">Hiện</button></div>
-        <div class="pwd-wrap"><input type="password" id="txtConfirmPassword" placeholder="Xác nhận mật khẩu mới..."><button type="button" class="pwd-toggle" onclick="togglePasswordVisibility(this)" aria-label="Hiện mật khẩu">Hiện</button></div>
-        <button class="btn btn-success" id="btnChangePwd" onclick="handleChangePassword()">Cập nhật mật khẩu</button>
-      </div>
+  <!-- MÀN HÌNH SAU KHI ĐĂNG NHẬP -->
+  <div id="userSection" style="display: none;">
+    <!-- Các tab: mỗi lúc chỉ mở một phần -->
+    <div class="tab-rail" role="group" aria-label="Các phần của trang">
+      <button type="button" class="tab-btn" data-tab="list" aria-controls="panel-list" onclick="openTab('list')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Xem hỏi đáp</span></button>
+      <button type="button" class="tab-btn" data-tab="ask" aria-controls="panel-ask" onclick="openTab('ask')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Đặt câu hỏi</span></button>
+      <button type="button" class="tab-btn" data-tab="manage" aria-controls="panel-manage" onclick="openTab('manage')" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2zM12 11v6M9 14h6"/></svg><span>Quản lý môn, chương</span></button>
+      <button type="button" class="tab-btn" data-tab="account" aria-controls="panel-account" onclick="openTab('account')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></svg><span>Thông tin, mật khẩu</span></button>
+    </div>
+    <div class="user-bar"><span>👤 <strong id="lblShortName"></strong></span><button type="button" class="btn btn-danger" onclick="handleLogout()">🚪 Đăng xuất</button></div>
 
-      <h3 style="color: #0055aa; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;">📚 Lựa chọn phần Hỏi đáp</h3>
+    <!-- Chọn môn, chương: dùng chung cho Xem hỏi đáp và Đặt câu hỏi -->
+    <div class="card" id="pickCard">
       <div class="selection-grid">
         <div>
           <label>1. Chọn Môn học:</label>
@@ -250,10 +243,33 @@
           </select>
         </div>
       </div>
+      <p id="pickHint" style="margin-top: 12px;">Chọn môn và chương để xem thảo luận hoặc đặt câu hỏi.</p>
+    </div>
 
-      <!-- CHỈ ADMIN THẤY PHẦN NÀY -->
-      <details id="adminPanel" style="display: none;">
-        <summary>⚙️ Quản lý môn học và chương</summary>
+    <section class="tab-panel" id="panel-list">
+      <div class="card" id="qaContentSection" style="display: none;">
+        <div class="qa-header" id="qaTitle">Đang tải...</div>
+        <div id="commentsListContainer" class="comments-list"><i>Vui lòng chọn môn và chương để xem thảo luận...</i></div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-ask" hidden>
+      <div class="card" id="askCard" style="display: none;">
+    <form class="form-group" onsubmit="submitMainComment(event)">
+      <textarea id="txtMainComment" placeholder="Nhập câu hỏi (hỗ trợ công thức Toán dạng \(P(A\vert{}B)\))..." rows="3" required></textarea>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <label class="anonymous-check">
+          <input type="checkbox" id="chkAnonMain"> 🕵️ Hỏi ẩn danh
+        </label>
+        <button type="submit" id="btnSubmitMain" class="btn btn-primary">Gửi câu hỏi</button>
+      </div>
+    </form>
+      </div>
+    </section>
+
+    <!-- CHỈ ADMIN THẤY PHẦN NÀY -->
+    <section class="tab-panel card" id="panel-manage" hidden>
+      <h3 style="color: #0055aa; padding: 0 16px 10px;">Quản lý môn học và chương</h3>
         <form id="adminForm" onsubmit="saveAdminForm(event)">
           <fieldset id="adminFields">
             <label for="admSubject">Môn cần sửa:</label>
@@ -270,24 +286,20 @@
           </fieldset>
           <p id="adminMsg" role="status"></p>
         </form>
-      </details>
-    </div>
-  </div>
+    </section>
 
-  <div class="card" id="qaContentSection" style="display: none;">
-    <div class="qa-header" id="qaTitle">Đang tải...</div>
-    
-    <form class="form-group" onsubmit="submitMainComment(event)">
-      <textarea id="txtMainComment" placeholder="Nhập câu hỏi (hỗ trợ công thức Toán dạng \(P(A\vert{}B)\))..." rows="3" required></textarea>
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <label class="anonymous-check">
-          <input type="checkbox" id="chkAnonMain"> 🕵️ Hỏi ẩn danh
-        </label>
-        <button type="submit" id="btnSubmitMain" class="btn btn-primary">Gửi câu hỏi</button>
+    <section class="tab-panel card" id="panel-account" hidden>
+      <div id="accountInfo">
+        <p><strong>Họ tên:</strong> <span id="lblStudentName"></span></p>
+        <p><strong>MSSV:</strong> <span id="lblStudentMSSV"></span></p>
+        <p><strong>Lớp:</strong> <span id="lblStudentClass"></span></p>
+        <p><strong>Email:</strong> <span id="lblStudentEmail"></span></p>
       </div>
-    </form>
-    
-    <div id="commentsListContainer" class="comments-list"><i>Vui lòng chọn môn và chương để xem thảo luận...</i></div>
+      <h4 style="margin: 16px 0 10px;">Đổi mật khẩu</h4>
+        <div class="pwd-wrap"><input type="password" id="txtNewPassword" placeholder="Nhập mật khẩu mới..."><button type="button" class="pwd-toggle" onclick="togglePasswordVisibility(this)" aria-label="Hiện mật khẩu">Hiện</button></div>
+        <div class="pwd-wrap"><input type="password" id="txtConfirmPassword" placeholder="Xác nhận mật khẩu mới..."><button type="button" class="pwd-toggle" onclick="togglePasswordVisibility(this)" aria-label="Hiện mật khẩu">Hiện</button></div>
+      <button class="btn btn-success" id="btnChangePwd" onclick="handleChangePassword()">Cập nhật mật khẩu</button>
+    </section>
   </div>
 
 </div>
@@ -303,7 +315,7 @@
       'https://script.google.com/macros/s/AKfycbzpdSioGGyDgIPgXWrON-w02wzWdAR32NaNN0ZDiCoC9Kjo0_cFqr3nxyAkmFQjRVK4/exec'
     ];
     // Script DiemDanh.gs: cấp phiên quản lý lớp cho giảng viên
-    const CONFIG_URL = 'https://script.google.com/macros/s/AKfycbyvNK1EPnHG3Rcyv8psJtJDTp68H8vXtK1c5MIp1lu-ZUBGgJ7Q39Slykom45V0nAfMhA/exec';
+    const CONFIG_URL = 'https://script.google.com/macros/s/AKfycby9POmsteFpb-YBTWWbFHqO50AV5O00oAek8JgJfl1Xbg7JALnQxsMiBKKx8YMWhZ6HRA/exec';
 
     async function post(url, body) {
       try {
@@ -383,7 +395,7 @@
   let currentActiveTopicId = ''; 
 
   // Script chung DiemDanh.gs: nơi lưu danh sách môn, chương
-  const CONFIG_URL = 'https://script.google.com/macros/s/AKfycbyvNK1EPnHG3Rcyv8psJtJDTp68H8vXtK1c5MIp1lu-ZUBGgJ7Q39Slykom45V0nAfMhA/exec';
+  const CONFIG_URL = 'https://script.google.com/macros/s/AKfycby9POmsteFpb-YBTWWbFHqO50AV5O00oAek8JgJfl1Xbg7JALnQxsMiBKKx8YMWhZ6HRA/exec';
 
   // Danh sách có sẵn, dùng khi admin chưa lưu lần nào hoặc không tải được danh sách từ máy chủ.
   // Câu hỏi được lưu theo mã môn + mã chương (VD: GT1_C2), nên không đổi các mã này.
@@ -467,7 +479,7 @@
     document.getElementById('txtMainComment').value = ''; // không để lại nội dung đang soạn cho người dùng sau
     document.getElementById('txtMSSV').value = ''; document.getElementById('txtPassword').value = '';
     document.querySelectorAll('.pwd-wrap').forEach(w => { const i = w.querySelector('input'); i.type = 'password'; w.querySelector('.pwd-toggle').innerText = 'Hiện'; });
-    document.getElementById('qaContentSection').style.display = 'none';
+    showChapter(false);
     document.getElementById('selSubject').value = '';
     updateChapterList();
     updateAuthUI();
@@ -476,9 +488,9 @@
   function updateAuthUI() {
     const isLogged = currentUser !== null;
     document.querySelector('.container').classList.toggle('wide', isLogged);
-    document.getElementById('loginSection').style.display = isLogged ? 'none' : 'block';
+    document.getElementById('authCard').style.display = isLogged ? 'none' : 'block';
     document.getElementById('userSection').style.display = isLogged ? 'block' : 'none';
-    document.getElementById('adminPanel').style.display = isLogged && currentUser.isAdmin ? 'block' : 'none';
+    openTab('list');
 
     if (isLogged) {
       // Cập nhật tên hiển thị ở thanh thu gọn
@@ -492,12 +504,34 @@
     }
   }
 
+  // ===== CÁC TAB: mỗi lúc chỉ mở một phần =====
+  let needTypeset = false; // công thức tải về lúc phần Xem hỏi đáp đang ẩn thì dựng khi mở ra
+  function openTab(name) {
+    const admin = !!(currentUser && currentUser.isAdmin);
+    if (name === 'manage' && !admin) name = 'list';
+    document.querySelectorAll('.tab-panel').forEach(p => { p.hidden = p.id !== 'panel-' + name; });
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      const on = b.dataset.tab === name;
+      b.hidden = b.dataset.tab === 'manage' && !admin;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-expanded', on);
+    });
+    document.getElementById('pickCard').hidden = name !== 'list' && name !== 'ask';
+    if (name === 'list' && needTypeset) typesetComments();
+  }
+  function typesetComments() {
+    needTypeset = document.getElementById('panel-list').hidden;
+    if (!needTypeset && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+  }
+  // Đã chọn chương hay chưa: hiện thảo luận và ô đặt câu hỏi, hoặc lời nhắc chọn chương
+  function showChapter(on) {
+    document.getElementById('qaContentSection').style.display = on ? 'block' : 'none';
+    document.getElementById('askCard').style.display = on ? 'block' : 'none';
+    document.getElementById('pickHint').style.display = on ? 'none' : '';
+  }
+
   function toggleForgotPassword() {
     const p = document.getElementById('forgotPasswordPanel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';
-  }
-  function toggleChangePwdPanel() {
-    const p = document.getElementById('changePasswordPanel'); 
-    p.style.display = p.style.display === 'none' ? 'block' : 'none';
   }
   function showAuthError(msg) {
     const e = document.getElementById('authError'); e.innerText = msg; e.style.display = 'block';
@@ -518,7 +552,7 @@
     if (n !== c) { alert('Mật khẩu không khớp!'); return; }
     const res = await SSO.changePassword(currentUser.id, n);
     alert(res.message);
-    if(res.success) { document.getElementById('txtNewPassword').value = ''; document.getElementById('txtConfirmPassword').value = ''; toggleChangePwdPanel(); }
+    if(res.success) { document.getElementById('txtNewPassword').value = ''; document.getElementById('txtConfirmPassword').value = ''; }
   }
 
   function updateChapterList() {
@@ -528,7 +562,7 @@
     
     if (!subj) {
       selChap.disabled = true;
-      document.getElementById('qaContentSection').style.display = 'none';
+      showChapter(false);
       return;
     }
     
@@ -538,7 +572,7 @@
     chapters.forEach(chap => {
       selChap.appendChild(new Option(chap.name, chap.id));
     });
-    document.getElementById('qaContentSection').style.display = 'none';
+    showChapter(false);
   }
 
   // ===== Danh sách môn, chương =====
@@ -694,7 +728,7 @@
   function showQATitle() {
     const subj = document.getElementById('selSubject'), chap = document.getElementById('selChapter');
     document.getElementById('qaTitle').innerText = `${subj.options[subj.selectedIndex].text} - ${chap.options[chap.selectedIndex].text}`;
-    document.getElementById('qaContentSection').style.display = 'block';
+    showChapter(true);
   }
 
   function loadQA() {
@@ -880,7 +914,7 @@
         }
 
         listDiv.innerHTML = renderTree("root", 0) || '<i>Chưa có câu hỏi nào trong chương này. Hãy là người đầu tiên!</i>';
-        if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+        typesetComments();
       })
       .catch(() => { listDiv.innerHTML = '<i style="color:red;">Lỗi kết nối máy chủ!</i>'; });
   }
@@ -910,7 +944,7 @@
 
     const res = await callApi(COMMENT_API_URL, payload);
     if (res.success || res.status === 'OK') {
-      textInput.value = ''; fetchComments();
+      textInput.value = ''; openTab('list'); fetchComments();
     } else { alert('Lỗi: ' + res.message); }
     
     btn.disabled = false; btn.innerText = 'Gửi câu hỏi';
@@ -952,6 +986,37 @@
   });
   if (SSO.get()) useSession(SSO.get());
   loadCurriculum();
+</script>
+
+<!-- ===== RÊ CHUỘT ĐỂ MỞ TAB + NÚT CÀI APP (đoạn này giống hệt nhau ở cả 4 file) ===== -->
+<script>
+  // Rê chuột vào tên phần nào thì mở phần đó; chờ 0,2 giây để lướt ngang không bị nhảy tab.
+  // Điện thoại không rê chuột được nên chạm để mở. Nội dung đang nhập dở ở các phần vẫn được giữ.
+  (() => {
+    let timer = 0;
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.addEventListener('pointerenter', e => {
+        clearTimeout(timer);
+        if (e.pointerType === 'mouse') timer = setTimeout(() => openTab(b.dataset.tab), 200);
+      });
+      b.addEventListener('pointerleave', () => clearTimeout(timer));
+    });
+    // Trình duyệt báo cài được thì mới hiện nút; đã cài rồi thì không hiện
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      let btn = document.getElementById('btnInstall');
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'btnInstall';
+        btn.textContent = '📲 Cài ứng dụng lên máy';
+        document.querySelector('nav').after(btn);
+      }
+      btn.hidden = false;
+      btn.onclick = () => { btn.hidden = true; e.prompt(); };
+    });
+    window.addEventListener('appinstalled', () => { const b = document.getElementById('btnInstall'); if (b) b.hidden = true; });
+  })();
 </script>
 
 </body>

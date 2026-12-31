@@ -49,8 +49,6 @@
     #timerDisplay { display: none; position: fixed; top: 20px; right: 20px; background: #dc2626; color: white; padding: 10px 20px; border-radius: 8px; font-size: 20px; font-weight: bold; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
     .warning-text { color: #dc2626; font-size: 13px; font-weight: bold; margin-top: 5px; margin-bottom: 15px; text-align: justify; display: none; background: #fee2e2; padding: 10px; border-radius: 6px; }
 
-    #passwordSection { display: none; margin-top: 15px; padding-top: 15px; border-top: 1px dashed #ccc; }
-
     .password-input-wrap {
       display: flex;
       align-items: stretch;
@@ -124,7 +122,45 @@
     #siteNav a:hover { background: #0d5bc9; color: #fff; }
     #siteNav a.active { color: #fff; background: #1e90ff; border-bottom-color: #fff; }
     @media (max-width: 560px) { #siteNav { margin: -12px -12px 12px; } #siteNav a { padding: 10px 14px; } }
+    /* ===== CÁC TAB THU GỌN (cùng kiểu với trang Thắc mắc) ===== */
+    .tab-panel[hidden] { display: none; }
+    .tab-rail { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; background: #fff; color: #004080; border: 1px solid #cbd5e0; border-radius: 8px; font: inherit; font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .tab-btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tab-btn:hover { background: #ebf4ff; }
+    .tab-btn.active { background: #0055aa; border-color: #0055aa; color: #fff; }
+    .tab-btn:focus-visible { outline: 3px solid #90cdf4; outline-offset: 2px; }
+    /* Máy tính có chuột: thanh tab nép ở mép trái, rê chuột vào mới hiện tên */
+    @media (hover: hover) and (min-width: 1040px) {
+      .tab-rail { position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 20; flex-direction: column; flex-wrap: nowrap; gap: 4px; margin: 0; padding: 6px; width: 58px; box-sizing: border-box; overflow: hidden; background: #fff; border: 1px solid #cbd5e0; border-left: none; border-radius: 0 12px 12px 0; box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: width .18s ease; }
+      .tab-rail:hover, .tab-rail:has(:focus-visible) { width: 250px; }
+      .tab-btn { width: 100%; padding: 8px 11px; gap: 14px; border-color: transparent; }
+      .tab-btn span { opacity: 0; transition: opacity .15s; }
+      .tab-rail:hover .tab-btn span, .tab-rail:has(:focus-visible) .tab-btn span { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) { .tab-rail, .tab-btn span { transition: none; } }
+    .user-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 14px; }
+    .user-bar .btn { width: auto; flex: none; padding: 8px 14px; font-size: 14px; }
     @media print { body { display: none !important; } }
+  </style>
+
+  <!-- Ứng dụng trên điện thoại (giống nhau ở cả 4 trang) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="theme-color" content="#0a4aa8">
+  <style>
+    #btnInstall { display:block; margin:12px auto; min-height:44px; padding:10px 20px; background:#0a4aa8; color:#fff; border:none; border-radius:8px; font:inherit; font-weight:bold; cursor:pointer; }
+    #btnInstall[hidden], nav[style*="none"] + #btnInstall { display:none; }
+    @media (max-width:640px) {
+      body nav, body #siteNav { flex-wrap:nowrap; }
+      body header { padding:10px 12px; }
+      body h1 { font-size:1.25rem; margin:6px 0; }
+      body .tab-rail { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px; }
+      body .tab-btn { padding:6px 10px; font-size:13px; line-height:1.25; text-align:left; white-space:normal; }
+      body .user-bar .btn-sm, body .user-bar .btn { flex:none; }
+      body nav a, body #siteNav a { flex:1; padding:12px 2px; text-align:center; font-size:14px; white-space:nowrap; }
+    }
   </style>
 </head>
 <body>
@@ -164,41 +200,15 @@
 
   <!-- MÀN HÌNH 2: BẢNG ĐIỀU KHIỂN (DASHBOARD) -->
   <div id="dashboardScreen" style="display: none;">
-    <div class="card">
-      <h2 class="card-title">Thông tin Sinh viên</h2>
-      <div class="user-info-grid">
-        <div>
-          <p>🧑‍🎓 <strong>Họ tên:</strong> <span id="infoName"></span></p>
-          <p>🆔 <strong>MSSV:</strong> <span id="infoMSSV"></span></p>
-        </div>
-        <div>
-          <p>🏫 <strong>Lớp:</strong> <span id="infoClass"></span></p>
-          <p>📧 <strong>Email:</strong> <span id="infoEmail"></span></p>
-        </div>
-      </div>
-      
-      <div class="action-buttons">
-        <button class="btn btn-outline" onclick="togglePasswordSection()">🔑 Đổi mật khẩu</button>
-        <button class="btn btn-danger" onclick="logout()">🚪 Đăng xuất</button>
-      </div>
-
-      <div id="passwordSection">
-        <label for="newPassword">Mật khẩu mới:</label>
-        <div class="password-input-wrap">
-          <input type="password" id="newPassword" placeholder="Nhập mật khẩu mới..." autocomplete="new-password">
-          <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('newPassword', this)">👁 Hiện</button>
-        </div>
-        <label for="confirmNewPassword">Xác nhận lại mật khẩu mới:</label>
-        <div class="password-input-wrap">
-          <input type="password" id="confirmNewPassword" placeholder="Nhập lại mật khẩu mới..." autocomplete="new-password" onkeypress="handlePasswordEnter(event)">
-          <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('confirmNewPassword', this)">👁 Hiện</button>
-        </div>
-        <p class="password-help">Hai ô mật khẩu phải trùng khớp mới có thể cập nhật.</p>
-        <button class="btn btn-success" id="btnChangePwd" onclick="changePassword()" style="width: auto;">Cập nhật mật khẩu</button>
-      </div>
+    <div class="tab-rail" role="group" aria-label="Các phần của trang">
+      <button type="button" class="tab-btn" data-tab="quiz" aria-controls="panel-quiz" onclick="openTab('quiz')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Chọn bài kiểm tra</span></button>
+      <button type="button" class="tab-btn" data-tab="info" aria-controls="panel-info" onclick="openTab('info')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></svg><span>Thông tin sinh viên</span></button>
+      <button type="button" class="tab-btn" data-tab="password" aria-controls="panel-password" onclick="openTab('password')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Đổi mật khẩu</span></button>
     </div>
+    <div class="user-bar"><span>👤 <span id="barUser"></span></span><button type="button" class="btn btn-danger" onclick="logout()">🚪 Đăng xuất</button></div>
 
-    <div class="card">
+    <!-- Hiện sẵn khi mở trang -->
+    <section class="card tab-panel" id="panel-quiz">
       <h2 class="card-title">Chọn Bài Kiểm Tra</h2>
       
       <!-- Bước 1: Chọn môn học -->
@@ -225,40 +235,59 @@
       <p id="cheatWarning" class="warning-text">⚠️ Chế độ Thi yêu cầu BẬT TOÀN MÀN HÌNH. Nếu thoát hoặc chuyển cửa sổ, bài thi sẽ tự động nộp ngay lập tức.</p>
 
       <button class="btn btn-primary" id="btnStartQuiz" onclick="startQuiz()" style="margin-top: 10px;">🚀 Bắt đầu làm bài</button>
-    </div>
+    </section>
+
+    <section class="card tab-panel" id="panel-info" hidden>
+      <h2 class="card-title">Thông tin Sinh viên</h2>
+      <div class="user-info-grid">
+        <div>
+          <p>🧑‍🎓 <strong>Họ tên:</strong> <span id="infoName"></span></p>
+          <p>🆔 <strong>MSSV:</strong> <span id="infoMSSV"></span></p>
+        </div>
+        <div>
+          <p>🏫 <strong>Lớp:</strong> <span id="infoClass"></span></p>
+          <p>📧 <strong>Email:</strong> <span id="infoEmail"></span></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card tab-panel" id="panel-password" hidden>
+      <h2 class="card-title">Đổi mật khẩu</h2>
+      <label for="newPassword">Mật khẩu mới:</label>
+      <div class="password-input-wrap">
+        <input type="password" id="newPassword" placeholder="Nhập mật khẩu mới..." autocomplete="new-password">
+        <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('newPassword', this)">👁 Hiện</button>
+      </div>
+      <label for="confirmNewPassword">Xác nhận lại mật khẩu mới:</label>
+      <div class="password-input-wrap">
+        <input type="password" id="confirmNewPassword" placeholder="Nhập lại mật khẩu mới..." autocomplete="new-password" onkeypress="handlePasswordEnter(event)">
+        <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('confirmNewPassword', this)">👁 Hiện</button>
+      </div>
+      <p class="password-help">Hai ô mật khẩu phải trùng khớp mới có thể cập nhật.</p>
+      <button class="btn btn-success" id="btnChangePwd" onclick="changePassword()" style="width: auto;">Cập nhật mật khẩu</button>
+    </section>
   </div>
 
   <!-- MÀN HÌNH QUẢN TRỊ -->
   <div id="adminScreen" style="display: none;">
+    <div class="tab-rail" role="group" aria-label="Các phần của trang">
+      <button type="button" class="tab-btn" data-tab="content" aria-controls="panel-content" onclick="openTab('content')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6"/></svg><span>Nội dung bài thi</span></button>
+      <button type="button" class="tab-btn" data-tab="catalog" aria-controls="panel-catalog" onclick="openTab('catalog')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2zM12 11v6M9 14h6"/></svg><span>Môn, chương, bài</span></button>
+    </div>
+    <!-- Phần chọn bài dùng chung cho cả hai tab -->
     <div class="card">
       <h2 class="card-title">🛠 Quản trị nội dung
         <button class="btn btn-danger" style="width:auto; float:right; padding:6px 14px; font-size:13px;" onclick="adminLogout()">🚪 Đăng xuất</button>
       </h2>
       <label>Môn học:</label>
       <select id="aSubject" onchange="aFillChapters()"></select>
-      <div class="admin-row">
-        <input type="text" id="aNewSubject" placeholder="Tên môn học mới...">
-        <button class="btn btn-success" onclick="aAddSubject()">+ Thêm môn</button>
-        <button class="btn btn-danger" onclick="aDel('subject')">Xóa môn</button>
-      </div>
       <label>Chương:</label>
       <select id="aChapter" onchange="aFillSections()"></select>
-      <div class="admin-row">
-        <input type="text" id="aNewChapter" placeholder="Tên chương mới, VD: Chương 3: Biến ngẫu nhiên...">
-        <button class="btn btn-success" onclick="aAddChapter()">+ Thêm chương</button>
-        <button class="btn btn-danger" onclick="aDel('chapter')">Xóa chương</button>
-      </div>
       <label>Bài (mục nội dung):</label>
       <select id="aSection" onchange="aLoadSection()"></select>
-      <div class="admin-row">
-        <input type="text" id="aNewSection" placeholder="Tên bài mới, VD: 3.1 - BT Biến ngẫu nhiên rời rạc">
-        <input type="text" id="aNewSectionCode" placeholder="Mã bài (bỏ trống = tự tạo)" style="max-width:190px">
-        <button class="btn btn-success" onclick="aAddSection()">+ Thêm bài</button>
-        <button class="btn btn-danger" onclick="aDel('section')">Xóa bài</button>
-      </div>
     </div>
 
-    <div class="card">
+    <section class="card tab-panel" id="panel-content">
       <h2 class="card-title">📝 Nội dung &amp; cấu hình bài thi (bài đang chọn)</h2>
       <div class="admin-grid">
         <div><label>Số câu trắc nghiệm / lần thi:</label><input type="number" id="aNumQ" min="0" placeholder="0 = lấy tất cả" style="width:100%;padding:12px;border:1px solid #ccd1d9;border-radius:6px;box-sizing:border-box"></div>
@@ -271,7 +300,30 @@
       <p class="hint">Mỗi câu nằm trong một khối <b>\begin{question} ... \end{question}</b>: dòng đầu là nội dung câu hỏi, tiếp theo là các đáp án <b>\Dung{...}</b> (đúng) hoặc <b>\Sai{...}</b> (sai). Có thể có nhiều đáp án đúng (câu chọn nhiều đáp án), tối đa 6 đáp án mỗi câu. Bài đã có sẵn trên Google Sheet sẽ tự hiện lại ở đây để bạn sửa. Để trống ô này nếu chỉ muốn đổi số câu và thời gian.</p>
       <p id="aParseInfo" class="hint" style="font-weight:bold"></p>
       <button class="btn btn-primary" id="btnSaveSection" onclick="aSaveSection()">💾 Lưu nội dung &amp; cấu hình bài thi</button>
-    </div>
+    </section>
+
+    <section class="card tab-panel" id="panel-catalog" hidden>
+      <h2 class="card-title">🗂 Thêm, xóa môn / chương / bài</h2>
+      <label>Thêm môn mới, hoặc xóa môn đang chọn ở trên:</label>
+      <div class="admin-row">
+        <input type="text" id="aNewSubject" placeholder="Tên môn học mới...">
+        <button class="btn btn-success" onclick="aAddSubject()">+ Thêm môn</button>
+        <button class="btn btn-danger" onclick="aDel('subject')">Xóa môn</button>
+      </div>
+      <label>Thêm chương vào môn đang chọn, hoặc xóa chương đang chọn:</label>
+      <div class="admin-row">
+        <input type="text" id="aNewChapter" placeholder="Tên chương mới, VD: Chương 3: Biến ngẫu nhiên...">
+        <button class="btn btn-success" onclick="aAddChapter()">+ Thêm chương</button>
+        <button class="btn btn-danger" onclick="aDel('chapter')">Xóa chương</button>
+      </div>
+      <label>Thêm bài vào chương đang chọn, hoặc xóa bài đang chọn:</label>
+      <div class="admin-row">
+        <input type="text" id="aNewSection" placeholder="Tên bài mới, VD: 3.1 - BT Biến ngẫu nhiên rời rạc">
+        <input type="text" id="aNewSectionCode" placeholder="Mã bài (bỏ trống = tự tạo)" style="max-width:190px">
+        <button class="btn btn-success" onclick="aAddSection()">+ Thêm bài</button>
+        <button class="btn btn-danger" onclick="aDel('section')">Xóa bài</button>
+      </div>
+    </section>
   </div>
 
   <!-- MÀN HÌNH 3: LÀM BÀI THI -->
@@ -302,7 +354,7 @@
       'https://script.google.com/macros/s/AKfycbzpdSioGGyDgIPgXWrON-w02wzWdAR32NaNN0ZDiCoC9Kjo0_cFqr3nxyAkmFQjRVK4/exec'
     ];
     // Script DiemDanh.gs: cấp phiên quản lý lớp cho giảng viên
-    const CONFIG_URL = 'https://script.google.com/macros/s/AKfycbyvNK1EPnHG3Rcyv8psJtJDTp68H8vXtK1c5MIp1lu-ZUBGgJ7Q39Slykom45V0nAfMhA/exec';
+    const CONFIG_URL = 'https://script.google.com/macros/s/AKfycby9POmsteFpb-YBTWWbFHqO50AV5O00oAek8JgJfl1Xbg7JALnQxsMiBKKx8YMWhZ6HRA/exec';
 
     async function post(url, body) {
       try {
@@ -560,6 +612,7 @@
     adminId = (SSO.get() || {}).id || '';
     $('loginScreen').style.display = 'none';
     $('adminScreen').style.display = 'block';
+    openTab('content');
     $('txtPassword').value = ''; resetPasswordVisibility('txtPassword');
     aFillSubjects();
   }
@@ -733,7 +786,17 @@
   }
 
   function toggleWarning() { document.getElementById('cheatWarning').style.display = document.getElementById('quizMode').value === 'exam' ? 'block' : 'none'; }
-  function togglePasswordSection() { let sec = document.getElementById('passwordSection'); sec.style.display = sec.style.display === 'block' ? 'none' : 'block'; }
+
+  // ====== CÁC TAB: mỗi lúc chỉ mở một phần của màn hình chứa tab đó ======
+  function openTab(name) {
+    const screen = $('panel-' + name).parentElement;
+    screen.querySelectorAll('.tab-panel').forEach(p => { p.hidden = p.id !== 'panel-' + name; });
+    screen.querySelectorAll('.tab-btn').forEach(b => {
+      const on = b.dataset.tab === name;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-expanded', on);
+    });
+  }
 
   async function callGoogleAPI(payload) {
     try {
@@ -906,6 +969,8 @@
       document.getElementById('infoName').textContent = student.name;
       document.getElementById('infoClass').textContent = student.className;
       document.getElementById('infoEmail').textContent = student.email;
+      document.getElementById('barUser').textContent = `${student.name} (${student.id})`;
+      openTab('quiz');
 
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('dashboardScreen').style.display = 'block';
@@ -932,6 +997,7 @@
 
   function showLoggedOut() {
     student = { id: '', name: '', email: '', className: '', studentSheetName: '', mode: '', tab: '' };
+    clearPasswordFields();
     document.getElementById('txtMSSV').value = '';
     document.getElementById('txtPassword').value = '';
     document.getElementById('loginError').style.display = 'none';
@@ -976,7 +1042,7 @@
     if (result.success) {
       alert('Cập nhật mật khẩu thành công!');
       clearPasswordFields();
-      document.getElementById('passwordSection').style.display = 'none';
+      openTab('quiz');
     } else {
       alert('Lỗi: ' + (result.message || 'Không thể cập nhật mật khẩu.'));
     }
@@ -1162,5 +1228,36 @@
     syncSession(SSO.get());
   }
 </script>
+<!-- ===== RÊ CHUỘT ĐỂ MỞ TAB + NÚT CÀI APP (đoạn này giống hệt nhau ở cả 4 file) ===== -->
+<script>
+  // Rê chuột vào tên phần nào thì mở phần đó; chờ 0,2 giây để lướt ngang không bị nhảy tab.
+  // Điện thoại không rê chuột được nên chạm để mở. Nội dung đang nhập dở ở các phần vẫn được giữ.
+  (() => {
+    let timer = 0;
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.addEventListener('pointerenter', e => {
+        clearTimeout(timer);
+        if (e.pointerType === 'mouse') timer = setTimeout(() => openTab(b.dataset.tab), 200);
+      });
+      b.addEventListener('pointerleave', () => clearTimeout(timer));
+    });
+    // Trình duyệt báo cài được thì mới hiện nút; đã cài rồi thì không hiện
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      let btn = document.getElementById('btnInstall');
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'btnInstall';
+        btn.textContent = '📲 Cài ứng dụng lên máy';
+        document.querySelector('nav').after(btn);
+      }
+      btn.hidden = false;
+      btn.onclick = () => { btn.hidden = true; e.prompt(); };
+    });
+    window.addEventListener('appinstalled', () => { const b = document.getElementById('btnInstall'); if (b) b.hidden = true; });
+  })();
+</script>
+
 </body>
 </html>
