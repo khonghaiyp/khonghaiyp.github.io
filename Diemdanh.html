@@ -292,6 +292,15 @@
         #attend-list tbody tr { cursor: pointer; }
         #attend-list tbody tr:hover, #attend-list tbody tr:focus { background: #eef5ff; }
         #attend-list tr.flagged-row td { background: #f5eef8; color: #7d3c98; font-weight: 600; }
+        #assign-modal .modal { width: 400px; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow-y: auto; }
+        #as-list { max-height: 260px; overflow-y: auto; border: 1px solid #e6ebf1; border-radius: 6px; }
+        #as-list:empty { display: none; }
+        #as-list label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-bottom: 1px solid #e6ebf1; cursor: pointer; }
+        #as-list label:hover, #as-list label:has(:checked) { background: #eef5ff; }
+        #as-list input { width: auto; margin: 0; flex: none; }
+        #as-list small { color: #52616f; display: block; }
+        #as-msg { min-height: 1.5em; margin: 8px 0 0; font-size: 0.9rem; }
+        .modal button:disabled, #btn-new-pw:disabled { opacity: .5; cursor: not-allowed; }
         .modal .btn-flag { background: #7d3c98; }
         .modal .btn-flag:hover { background: #6c3483; }
         .room-line { display: flex; gap: 22px; align-items: center; }
@@ -433,7 +442,8 @@
             <div class="pw-line">
                 <span>Mật khẩu điểm danh lớp <strong id="pw-class"></strong>:</span>
                 <span id="pw-now"></span>
-                <span>đổi sau <strong id="pw-left"></strong></span>
+                <span>tự đổi sau <strong id="pw-left"></strong></span>
+                <button type="button" class="btn-sm btn-outline" id="btn-new-pw" onclick="newPassword()">🔄 Đổi mật khẩu ngay</button>
             </div>
             </div>
         <div id="status" class="status-bar">Đang kết nối dữ liệu...</div>
@@ -449,7 +459,7 @@
         </div>
         <div class="legend">
             <div class="legend-item"><div class="box teacher"></div> Bàn giáo viên</div>
-            <div class="legend-item"><div class="box red"></div> Chưa có người ngồi (Click để chọn chỗ)</div>
+            <div class="legend-item"><div class="box red"></div> Chưa có người ngồi (bấm để chọn chỗ)</div>
             <div class="legend-item"><div class="box blue"></div> Đã có người ngồi</div>
             <div class="legend-item"><div class="box mine"></div> Chỗ của bạn</div>
             <div class="legend-item" id="legend-flag" style="display:none"><div class="box flagged"></div> Đánh dấu gian lận</div>
@@ -463,7 +473,7 @@
         <section class="tab-panel" id="panel-list" hidden>
         <div id="attend-panel">
             <p id="attend-count" style="font-weight:600"></p>
-            <p style="font-size:0.9rem;color:#52616f;margin-bottom:8px">Bấm vào một dòng hoặc một ghế trên sơ đồ để xóa hoặc đánh dấu gian lận. Danh sách tự cập nhật mỗi 30 giây.</p>
+            <p style="font-size:0.9rem;color:#52616f;margin-bottom:8px">Bấm vào một dòng hoặc một ghế trên sơ đồ để xóa hoặc đánh dấu gian lận. Bấm vào ghế trống trên sơ đồ để xếp sinh viên vào. Danh sách tự cập nhật mỗi 30 giây.</p>
             <div class="list-scroll"><table id="attend-list">
                 <thead><tr><th>STT</th><th>MSSV</th><th>Họ và tên</th><th>Vị trí</th><th>Thời gian</th><th>Trạng thái</th></tr></thead>
                 <tbody></tbody>
@@ -554,6 +564,20 @@
         </div>
     </div>
 
+    <!-- Modal của giảng viên: xếp sinh viên vào ghế trống -->
+    <div class="modal-overlay" id="assign-modal">
+        <form class="modal" onsubmit="submitAssign(event)">
+            <h3 id="as-title"></h3>
+            <label id="as-find-label" for="as-find">Tìm theo MSSV hoặc họ tên:</label>
+            <input type="text" id="as-find" autocomplete="off" oninput="renderAssignList()">
+            <div id="as-name-wrap"><label for="as-name">Họ và tên:</label><input type="text" id="as-name" maxlength="100" autocomplete="off"></div>
+            <div id="as-list"></div>
+            <p id="as-msg" role="status"></p>
+            <button type="submit" id="as-save">Xếp vào ghế này</button>
+            <button type="button" class="btn-cancel" onclick="closeAssign()">Hủy</button>
+        </form>
+    </div>
+
     <!-- Modal của giảng viên: xóa chỗ hoặc đánh dấu gian lận -->
     <div class="modal-overlay" id="admin-modal">
         <div class="modal">
@@ -576,7 +600,7 @@
       'https://script.google.com/macros/s/AKfycbzpdSioGGyDgIPgXWrON-w02wzWdAR32NaNN0ZDiCoC9Kjo0_cFqr3nxyAkmFQjRVK4/exec'
     ];
     // Script DiemDanh.gs: cấp phiên quản lý lớp cho giảng viên
-    const CONFIG_URL = 'https://script.google.com/macros/s/AKfycby9POmsteFpb-YBTWWbFHqO50AV5O00oAek8JgJfl1Xbg7JALnQxsMiBKKx8YMWhZ6HRA/exec';
+    const CONFIG_URL = 'https://script.google.com/macros/s/AKfycbxQu3XdBpjO0te_n9wAziLm6jxHOznBsz5r3QpKn6HoYIBh4JGOQXmTB_WavqvxhtBs/exec';
 
     async function post(url, body) {
       try {
@@ -652,7 +676,7 @@
     <script>
         // GẮN CỨNG URL MÁY CHỦ VÀ MẬT KHẨU PHÒNG ĐỂ CHẠY ỔN ĐỊNH 100%
         // GAS 1: Máy chủ SƠ ĐỒ ĐIỂM DANH (DiemDanh.gs)
-        const SEAT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby9POmsteFpb-YBTWWbFHqO50AV5O00oAek8JgJfl1Xbg7JALnQxsMiBKKx8YMWhZ6HRA/exec";
+        const SEAT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxQu3XdBpjO0te_n9wAziLm6jxHOznBsz5r3QpKn6HoYIBh4JGOQXmTB_WavqvxhtBs/exec";
 
         // Máy chủ TÀI KHOẢN SINH VIÊN: xem đoạn ĐĂNG NHẬP CHUNG phía trên
         // Danh sách lớp + sơ đồ: cùng script với GAS 1 (DiemDanh.gs)
@@ -787,8 +811,12 @@
         function showLoggedOut() {
             closeModal();
             closeAdminModal();
+            closeAssign();
+            classStudents = {};
             passwords = {};
-            passwordEnds = nextRefresh = 0;
+            passwordEnds = {};
+            passwordSeq++;
+            nextRefresh = 0;
             currentStudent = { id: '', name: '', className: '', password: '' };
             isAdmin = false;
             configToken = '';
@@ -900,9 +928,9 @@
         // Lý do chưa điểm danh được; rỗng nếu được
         function lockReason() {
             if (!currentClass) return 'Hãy chọn lớp.';
-            if (isAdmin) return 'Tài khoản giảng viên chỉ xem sơ đồ, không điểm danh.';
+            if (isAdmin && !configToken) return 'Phiên quản lý đã hết hạn. Hãy đăng xuất rồi đăng nhập lại.';
             if (!seatsLoaded) return 'Chưa tải được dữ liệu ghế.';
-            return classState.open ? '' : classState.message;
+            return isAdmin || classState.open ? '' : classState.message; // giảng viên xếp chỗ được cả khi lớp đang khóa
         }
 
         async function loadSeatConfig() {
@@ -958,6 +986,7 @@
             $('class-select').value = currentClass ? code : '';
             if (currentClass) { try { localStorage.setItem('diemdanh_lop', code); } catch (e) {} }
             seatDataCache = {};
+            classStudents = {}; // chọn lại lớp thì đọc lại danh sách mới nhất
             seatsLoaded = false;
             classState = null;
             renderClassroom();
@@ -1044,8 +1073,9 @@
 
         async function readClass(code) {
             if (isAdmin && configToken) {
+                const pwSeq = passwordSeq;
                 const view = await postConfig({ action: 'admin_view', token: configToken, classCode: code });
-                if (view.success) { setPasswords(view); return view; }
+                if (view.success) { if (pwSeq === passwordSeq) setPasswords(view); return view; }
                 if (view.code !== 'AUTH') throw new Error(view.message === 'Hành động không hợp lệ!' ? 'Hãy cập nhật DiemDanh.gs bản mới' : view.message);
                 dropAdminToken(view.message);
             }
@@ -1084,7 +1114,8 @@
 
         // ===== MẬT KHẨU LỚP VÀ DANH SÁCH ĐIỂM DANH (GIẢNG VIÊN) =====
         let passwords = {};        // mã lớp: [đang dùng, kế tiếp]
-        let passwordEnds = 0;      // lúc mật khẩu đang dùng hết hạn, theo đồng hồ máy này
+        let passwordEnds = {};     // mã lớp: lúc mật khẩu đang dùng hết hạn, theo đồng hồ máy này
+        let passwordSeq = 0;       // tăng khi bấm đổi mật khẩu, để bỏ qua dữ liệu tải về từ trước lúc bấm
         let passwordStep = 300000;  // bao lâu đổi một lần, script báo về (bản script cũ: 5 phút)
         let nextRefresh = 0, refreshing = false;
         let adminSeat = null;      // ghế đang mở trong hộp thoại của giảng viên
@@ -1098,7 +1129,8 @@
 
         function setPasswords(view) {
             passwords = view.passwords;
-            passwordEnds = Date.now() + view.msLeft;
+            passwordEnds = {};
+            for (const code in passwords) passwordEnds[code] = Date.now() + (view.left ? view.left[code] : view.msLeft);
             passwordStep = view.stepMs || 300000;
             nextRefresh = Date.now() + 30000;
             showPasswords();
@@ -1111,7 +1143,7 @@
             $('attend-empty').style.display = ready ? 'none' : '';
             $('legend-flag').style.display = isAdmin ? '' : 'none';
             if (!isAdmin) return;
-            const left = Math.max(0, Math.ceil((passwordEnds - Date.now()) / 1000));
+            const left = Math.max(0, Math.ceil(((passwordEnds[code] || 0) - Date.now()) / 1000));
             $('pw-class').textContent = code;
             $('pw-now').textContent = passwords[code] ? passwords[code][0] : '';
             $('pw-left').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
@@ -1125,12 +1157,12 @@
             if (refreshing) return;
             refreshing = true;
             nextRefresh = Date.now() + 30000;
-            const seq = loadSeq, code = currentClass ? currentClass.code : '', token = configToken;
+            const seq = loadSeq, pwSeq = passwordSeq, code = currentClass ? currentClass.code : '', token = configToken;
             try {
                 const view = await postConfig({ action: 'admin_view', token, classCode: code });
                 if (token !== configToken) return; // đã đăng xuất
                 if (view.success) {
-                    setPasswords(view);
+                    if (pwSeq === passwordSeq) setPasswords(view);
                     if (code && seq === loadSeq && !busy) {
                         classState = view;
                         seatDataCache = view.seats;
@@ -1149,15 +1181,108 @@
 
         setInterval(() => {
             if (!isAdmin || !configToken) return;
-            if (passwordEnds && Date.now() >= passwordEnds) {
+            for (const code in passwords) {
+                if (Date.now() < passwordEnds[code]) continue;
                 // Đổi ngay sang mật khẩu kế tiếp đã tải sẵn, rồi tải lại từ máy chủ
-                for (const code in passwords) passwords[code] = [passwords[code][1], ''];
-                passwordEnds += passwordStep;
+                passwords[code] = [passwords[code][1], ''];
+                passwordEnds[code] += passwordStep;
                 nextRefresh = Date.now() + 1500;
             }
             showPasswords();
             if (configState === 'ok' && !document.hidden && !busy && Date.now() >= nextRefresh) refreshAdmin();
         }, 1000);
+
+        const oldScript = message => message === 'Hành động không hợp lệ!'
+            ? 'Script DiemDanh.gs đang chạy bản cũ nên chưa có chức năng này. Hãy dán mã mới và triển khai phiên bản mới.' : message;
+
+        // Giảng viên chủ động đổi mật khẩu của lớp đang chọn; đồng hồ đếm lại đủ 15 phút
+        async function newPassword() {
+            if (!currentClass || busy) return;
+            if (!configToken) { alert('Phiên quản lý đã hết hạn. Hãy đăng xuất rồi đăng nhập lại.'); return; }
+            const code = currentClass.code, token = configToken, btn = $('btn-new-pw');
+            if (!confirm(`Đổi mật khẩu lớp ${code} ngay bây giờ? Mật khẩu đang dùng sẽ hết hiệu lực.`)) return;
+            btn.disabled = true;
+            btn.textContent = 'Đang đổi...';
+            passwordSeq++;
+            try {
+                const res = await postConfig({ action: 'admin_new_password', token, classCode: code });
+                if (token !== configToken) return; // đã đăng xuất trong lúc chờ
+                passwordSeq++;
+                if (res.success) {
+                    setPasswords(res);
+                    setStatus(`Đã đổi mật khẩu lớp ${code}. Mật khẩu mới dùng trong ${Math.round(res.stepMs / 60000)} phút.`, '#27ae60');
+                } else {
+                    if (res.code === 'AUTH') dropAdminToken(res.message);
+                    alert(oldScript(res.message || 'Không đổi được mật khẩu.'));
+                }
+            } catch (e) {
+                console.error(e);
+                nextRefresh = 0; // có thể đã đổi rồi: tải lại mật khẩu đang dùng
+                alert('Lỗi kết nối, chưa chắc đã đổi. Mật khẩu đang dùng sẽ được tải lại.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔄 Đổi mật khẩu ngay';
+            }
+        }
+
+        // ===== XẾP SINH VIÊN VÀO GHẾ TRỐNG (GIẢNG VIÊN) =====
+        let classStudents = {};    // mã lớp: [{ id, name }], hoặc null nếu lớp chưa gắn danh sách
+        let assignSeat = null;     // { classCode, seatId } đang mở trong hộp thoại
+
+        async function openAssign(seatId) {
+            const code = currentClass.code, token = configToken;
+            const seat = assignSeat = { classCode: code, seatId };
+            $('as-title').textContent = `Xếp sinh viên vào ${formatSeatLocation(seatId)}`;
+            $('as-find').value = $('as-name').value = '';
+            $('as-list').innerHTML = '';
+            $('as-name-wrap').style.display = 'none';
+            $('as-save').disabled = true;
+            $('as-msg').textContent = 'Đang tải danh sách lớp...';
+            $('assign-modal').style.display = 'flex';
+            $('as-find').focus();
+            if (!(code in classStudents)) {
+                let res;
+                try { res = await postConfig({ action: 'admin_students', token, classCode: code }); }
+                catch (e) { console.error(e); res = { success: false, message: 'Lỗi kết nối. Hãy đóng rồi bấm lại vào ghế.' }; }
+                if (token !== configToken) return;
+                if (res.success) classStudents[code] = res.students;
+                if (res.code === 'AUTH') dropAdminToken(res.message);
+                if (assignSeat !== seat) return; // đã đóng hoặc mở ghế khác trong lúc chờ
+                if (!res.success) { $('as-msg').textContent = oldScript(res.message || 'Không tải được danh sách lớp.'); return; }
+            }
+            const free = !classStudents[code]; // lớp chưa gắn danh sách: tự nhập MSSV và họ tên
+            $('as-find-label').textContent = free ? 'MSSV:' : 'Tìm theo MSSV hoặc họ tên:';
+            $('as-name-wrap').style.display = free ? '' : 'none';
+            $('as-save').disabled = false;
+            renderAssignList();
+        }
+        function closeAssign() { $('assign-modal').style.display = 'none'; assignSeat = null; }
+
+        // Bỏ dấu để gõ "nguyen van" vẫn tìm thấy "Nguyễn Văn"
+        const plain = text => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+
+        function renderAssignList() {
+            const all = assignSeat && classStudents[assignSeat.classCode];
+            if (!all) { if (assignSeat && assignSeat.classCode in classStudents) $('as-msg').textContent = ''; return; }
+            const seated = new Set(Object.values(seatDataCache).filter(isTaken).map(x => String(x.studentId).trim().toUpperCase()));
+            const words = plain($('as-find').value).split(/\s+/).filter(Boolean);
+            const picked = $('as-list').querySelector('input:checked');
+            const rows = all.filter(x => !seated.has(x.id.toUpperCase()) && words.every(w => plain(x.id + ' ' + x.name).includes(w)));
+            $('as-list').innerHTML = rows.map(x => `<label><input type="radio" name="as-student" value="${esc(x.id)}" ${rows.length === 1 || (picked && picked.value === x.id) ? 'checked' : ''}><span>${esc(x.name || x.id)}<small>${esc(x.id)}</small></span></label>`).join('');
+            $('as-msg').textContent = rows.length ? `${rows.length} sinh viên chưa có chỗ` : 'Không có sinh viên nào phù hợp (người đã có chỗ không hiện ở đây).';
+        }
+
+        function submitAssign(e) {
+            e.preventDefault();
+            if (!assignSeat || busy || $('as-save').disabled) return;
+            const { classCode, seatId } = assignSeat, all = classStudents[classCode];
+            const picked = $('as-list').querySelector('input:checked');
+            const student = all ? picked && all.find(x => x.id === picked.value) : { id: $('as-find').value.trim(), name: $('as-name').value.trim() };
+            if (!student || !student.id || (!all && !student.name)) { $('as-msg').textContent = all ? 'Hãy chọn một sinh viên trong danh sách.' : 'Hãy nhập đủ MSSV và họ tên.'; return; }
+            closeAssign();
+            adminSeat = { classCode, seatId, studentId: student.id };
+            adminAct({ action: 'admin_book', name: student.name }, `Đã xếp ${student.name || student.id} vào ${formatSeatLocation(seatId)}.`);
+        }
 
         function renderAttendList() {
             showPasswords();
@@ -1204,7 +1329,7 @@
             let error = '';
             try {
                 const res = await postConfig({ ...body, token: configToken, classCode: s.classCode, seatId: s.seatId, studentId: s.studentId });
-                if (!res.success) error = res.message || 'Không lưu được.';
+                if (!res.success) error = oldScript(res.message || 'Không lưu được.');
                 if (res.code === 'AUTH') dropAdminToken(res.message);
             } catch (e) {
                 console.error(e);
@@ -1440,6 +1565,7 @@
             setBusy(false);
             $('btn-save-class').disabled = false;
             renderAdmin();
+            classStudents = {}; // danh sách gắn với lớp có thể vừa đổi
             if (ok) loadRosters(); // cập nhật cảnh báo trùng lớp
             return ok;
         }
@@ -1512,6 +1638,7 @@
                 alert(why);
                 return;
             }
+            if (isAdmin) { openAssign(seatId); return; }
             targetSeatId = seatId;
             let seatInfo = seatDataCache[seatId];
             
